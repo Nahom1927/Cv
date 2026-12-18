@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin · Payments</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:560px;margin:24px auto;padding:0 16px;background:#14110f;color:#f3ece6}
+h1{font-size:1.4rem}h2{font-size:1.05rem;margin-top:28px}
+input,button{font:inherit;padding:12px;border-radius:10px;border:1px solid #6b5a52;background:#1f1a17;color:inherit;width:100%;box-sizing:border-box;margin:6px 0}
+button{background:#d9a6a0;color:#14110f;font-weight:600;cursor:pointer;border:0}
+button.alt{background:transparent;color:inherit;border:1px solid #6b5a52}
+.code{font-size:2rem;letter-spacing:.15em;text-align:center;padding:16px;border:2px dashed #d9a6a0;border-radius:12px;margin:12px 0}
+#msg{min-height:1.4em}.err{color:#ff9b9b}.ok{color:#9be5a6}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:8px 4px;border-bottom:1px solid #3a302b;text-align:left}
+</style></head><body>
+<h1>Payment verification</h1>
+<div id="login">
+  <input id="em" type="email" placeholder="Owner email" autocomplete="username">
+  <input id="pw" type="password" placeholder="Password" autocomplete="current-password">
+  <button id="in" type="button">Sign in</button>
+</div>
+<div id="app" hidden>
+  <h2>1. Check the payment in your Telebirr app</h2>
+  <p>Confirm that 200 birr arrived and copy the transaction number from the receipt.</p>
+  <h2>2. Verify and create the code</h2>
+  <input id="txn" placeholder="Telebirr transaction number">
+  <input id="payer" placeholder="Customer name or phone (optional)">
+  <button id="ver" type="button">Verify payment and create code</button>
+  <div id="result" hidden>
+    <div class="code" id="codeBox"></div>
+    <button class="alt" id="copy" type="button">Copy code</button>
+    <button class="alt" id="send" type="button">Send by SMS</button>
+  </div>
+  <h2>Recent payments</h2>
+  <table><thead><tr><th>Date</th><th>Transaction</th><th>Customer</th><th>Code</th></tr></thead><tbody id="rows"></tbody></table>
+  <button class="alt" id="out" type="button" style="margin-top:20px">Sign out</button>
+</div>
+<p id="msg" role="status"></p>
+<script>
+(function(){
+var U='https://qypbgwpmsbzmlgoqjmka.supabase.co',K='sb_publishable_7t9NTnuiv3yLpzkwghAFxw_wjoq4cS5',T=null,lastCode='';
+function g(i){return document.getElementById(i);}
+function say(t,c){var m=g('msg');m.textContent=t;m.className=c||'';}
+function H(){return {'Content-Type':'application/json',apikey:K,Authorization:'Bearer '+(T||K)};}
+function show(){g('login').hidden=!!T;g('app').hidden=!T;if(T){load();}}
+g('in').addEventListener('click',function(){
+  say('Signing in...');
+  fetch(U+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'Content-Type':'application/json',apikey:K},body:JSON.stringify({email:g('em').value.trim(),password:g('pw').value})})
+  .then(function(r){return r.json();}).then(function(j){
+    if(!j.access_token){say('Wrong email or password.','err');return;}
+    T=j.access_token;g('pw').value='';say('');show();
+  }).catch(function(){say('Could not reach the server.','err');});
+});
+g('out').addEventListener('click',function(){T=null;g('result').hidden=true;say('Signed out.');show();});
+g('ver').addEventListener('click',function(){
+  var t=g('txn').value.trim();
+  if(!t){say('Enter the transaction number.','err');return;}
+  say('Verifying...');
+  fetch(U+'/rest/v1/rpc/verify_payment',{method:'POST',headers:H(),body:JSON.stringify({t:t,p:g('payer').value})})
+  .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
+  .then(function(x){
+    if(!x.ok){say((x.j&&x.j.message)||'Could not verify.','err');return;}
+    lastCode=x.j;g('codeBox').textContent=lastCode;g('result').hidden=false;
+    g('txn').value='';g('payer').value='';say('Payment recorded. Send this code to the customer.','ok');load();
+  }).catch(function(){say('Could not reach the server.','err');});
+});
+g('copy').addEventListener('click',function(){
+  if(navigator.clipboard){navigator.clipboard.writeText(lastCode).then(function(){say('Copied.','ok');});}
+});
+g('send').addEventListener('click',function(){
+  location.href='sms:?body='+encodeURIComponent('Thank you! Your access code is: '+lastCode);
+});
+function load(){
+  fetch(U+'/rest/v1/payments?select=txn,payer,code,created_at&order=created_at.desc&limit=30',{headers:H()})
+  .then(function(r){if(!r.ok){throw 1;}return r.json();})
+  .then(function(a){
+    var tb=g('rows');tb.textContent='';
+    a.forEach(function(p){
+      var tr=document.createElement('tr');
+      [new Date(p.created_at).toLocaleDateString(),p.txn,p.payer||'',p.code||''].forEach(function(v){
+        var td=document.createElement('td');td.textContent=v;tr.appendChild(td);
+      });
+      tb.appendChild(tr);
+    });
+  }).catch(function(){say('Could not load payments. Sign in as the owner.','err');});
+}
+show();
+})();
+</script></body></html>
