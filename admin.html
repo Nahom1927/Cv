@@ -71,16 +71,22 @@ g('send').addEventListener('click',function(){
   location.href='sms:?body='+encodeURIComponent('Thank you! Your access code is: '+lastCode);
 });
 function load(){
-  fetch(U+'/rest/v1/payments?select=txn,payer,code,created_at&order=created_at.desc&limit=30',{headers:H()})
+  fetch(U+'/rest/v1/payments?select=txn,payer,code,status,created_at&order=created_at.desc&limit=30',{headers:H()})
   .then(function(r){if(!r.ok){throw 1;}return r.json();})
   .then(function(a){
     var tb=g('rows');tb.textContent='';
     a.forEach(function(p){
       var tr=document.createElement('tr');
-      [new Date(p.created_at).toLocaleDateString(),p.txn,p.payer||'',p.code||''].forEach(function(v){
+      [new Date(p.created_at).toLocaleDateString(),p.txn,p.payer||''].forEach(function(v){
         var td=document.createElement('td');td.textContent=v;tr.appendChild(td);
       });
-      tb.appendChild(tr);
+      var td=document.createElement('td');
+      if(p.status==='pending'){
+        var b=document.createElement('button');b.type='button';b.textContent='Verify';
+        b.addEventListener('click',function(){g('txn').value=p.txn;g('payer').value=p.payer||'';g('ver').click();});
+        td.appendChild(b);
+      }else{td.textContent=p.code||'';}
+      tr.appendChild(td);tb.appendChild(tr);
     });
   }).catch(function(){say('Could not load payments. Sign in as the owner.','err');});
 }

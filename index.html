@@ -441,5 +441,34 @@ g('mf-send').addEventListener('click',function(){
 show();
 })();
 </script>
+<div id="paybox" style="max-width:420px;margin:24px auto;padding:16px">
+  <h3>Paid by Telebirr? Enter your receipt</h3>
+  <input id="ptx" placeholder="Telebirr transaction number" style="width:100%;padding:12px;margin:6px 0">
+  <input id="pph" placeholder="Your phone number" style="width:100%;padding:12px;margin:6px 0">
+  <button id="psend" type="button" style="width:100%;padding:12px">Send for verification</button>
+  <button id="pcheck" type="button" style="width:100%;padding:12px;margin-top:6px">Get my code</button>
+  <p id="pmsg" role="status"></p>
+</div>
+<script>
+(function(){
+var U='https://qypbgwpmsbzmlgoqjmka.supabase.co',K='sb_publishable_7t9NTnuiv3yLpzkwghAFxw_wjoq4cS5';
+function g(i){return document.getElementById(i);}
+function rpc(fn,body){
+  return fetch(U+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:K,Authorization:'Bearer '+K},body:JSON.stringify(body)})
+  .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});});
+}
+g('psend').addEventListener('click',function(){
+  g('pmsg').textContent='Sending...';
+  rpc('submit_payment',{t:g('ptx').value,p:g('pph').value}).then(function(x){
+    g('pmsg').textContent=x.ok?'Received. After we check the payment, tap "Get my code".':((x.j&&x.j.message)||'Could not send.');
+  }).catch(function(){g('pmsg').textContent='Could not reach the server.';});
+});
+g('pcheck').addEventListener('click',function(){
+  rpc('get_my_code',{t:g('ptx').value,p:g('pph').value}).then(function(x){
+    g('pmsg').textContent=(x.ok&&x.j)?('Your code: '+x.j):'Not verified yet. Please try again in a few minutes.';
+  }).catch(function(){g('pmsg').textContent='Could not reach the server.';});
+});
+})();
+</script>
 </body>
 </html>
