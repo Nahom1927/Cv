@@ -230,6 +230,13 @@ g('prev').addEventListener('click',function(){
   if(!mine){say('Save your CV first.','err');return;}
   window.open(linkFor(mine),'_blank');
 });
+var auto=true;
+g('f_handle').addEventListener('input',function(){auto=false;});
+g('f_name').addEventListener('input',function(){
+  if(!auto&&g('f_handle').value){return;}
+  var h=g('f_name').value.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,30);
+  g('f_handle').value=h;
+});
 show();
 })();
 </script></body></html>
