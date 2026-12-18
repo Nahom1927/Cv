@@ -37,6 +37,28 @@ a{color:var(--acc)}
 <meta name="apple-mobile-web-app-title" content="Smart CV">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#16120f">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Hanken+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<style id="cv-style">
+:root{--h:#6d1a36;--ha:#6d1a36;--onh:#fff}
+@media(prefers-color-scheme:dark){:root{--h:#4a1224;--ha:#f0a8bd;--onh:#2a0b16}}
+body.cvmode .wrap{max-width:860px}
+.cv{font-family:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:1.04rem}
+.cv h1,.cv h2,.cv h3{font-family:"Bricolage Grotesque","Arial Black",system-ui,sans-serif}
+.cv .cvhero{background:var(--h);color:#fff;border:0;border-radius:22px;padding:34px 28px;display:flex;flex-wrap:wrap;gap:18px 26px;align-items:center}
+.cv .cvhero .avatar{width:120px;height:120px;margin:0;font-size:2.5rem;background:rgba(255,255,255,.18);color:#fff;border:3px solid rgba(255,255,255,.55);object-fit:cover;flex:none}
+.cv .cvhero .hd{flex:1 1 260px;min-width:0}
+.cv .cvhero h1{font-size:2.1rem;line-height:1.15;margin:0 0 6px;color:#fff}
+.cv .cvhero .sub{color:rgba(255,255,255,.88);font-size:1.15rem;margin:0}
+.cv .cvbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.cv .cvbtns a,.cv .cvbtns button{width:auto;margin:0;padding:8px 18px;border-radius:99px;border:1.5px solid rgba(255,255,255,.65);background:transparent;color:#fff;text-decoration:none;font:600 .92rem "Hanken Grotesk",system-ui,sans-serif;cursor:pointer;display:inline-block}
+.cv .card:not(.cvhero){padding:26px 28px;border-radius:18px}
+.cv h2{color:var(--ha);font-size:.85rem;border-bottom:2px solid var(--ha);padding-bottom:8px;margin-bottom:14px}
+.cv h3{font-size:1.2rem;margin:0 0 2px}
+.cv .chips span{border-color:var(--ha);padding:7px 14px;font-weight:600}
+.cv .card a[target=_blank]{display:inline-block;margin-top:8px;padding:6px 16px;border-radius:99px;background:var(--ha);color:var(--onh);text-decoration:none;font-weight:600;font-size:.9rem}
+@media(max-width:560px){.cv .cvhero{padding:26px 20px}.cv .cvhero h1{font-size:1.7rem}.cv .cvhero .avatar{width:96px;height:96px}.cv .card:not(.cvhero){padding:20px}}
+@media print{.cv .cvhero{background:#fff!important;color:#000;border-radius:0;border-bottom:2px solid #000;padding:0 0 16px}.cv .cvhero h1,.cv .cvhero .sub{color:#000}.cv .cvhero .avatar{border-color:#000;color:#000}.cv .cvbtns{display:none}.cv .card:not(.cvhero){padding:12px 0}}
+</style>
 </head><body><div class="wrap">
 <div class="brand noprint"><a href="card.html">Smart<span> CV</span></a><a href="index.html" style="font-size:.9rem;font-weight:500">Main CV site</a></div>
 
@@ -71,6 +93,7 @@ a{color:var(--acc)}
     <label for="f_handle">Link name (2-40: letters, numbers, dash, underscore, dot)</label><input id="f_handle" maxlength="40" autocapitalize="none">
     <label for="f_name">Full name</label><input id="f_name" maxlength="80">
     <label for="f_head">Job title, for example Software Engineer</label><input id="f_head" maxlength="120">
+    <label for="f_photo">Photo link (optional, https://...)</label><input id="f_photo" maxlength="300" placeholder="https://">
     <label for="f_about">About you</label><textarea id="f_about" maxlength="1500"></textarea>
     <label for="f_skills">Skills (separate with commas)</label><input id="f_skills" maxlength="400">
     <label for="f_email">Contact email (shown publicly)</label><input id="f_email" maxlength="120">
@@ -160,7 +183,7 @@ g('addproj').addEventListener('click',function(){PROJ.push({});renderProj();});
 /* ---------- public page ---------- */
 function loadView(){
   var v=g('view');v.textContent='';
-  call('GET','/rest/v1/profiles?handle=eq.'+encodeURIComponent(who)+'&select=full_name,headline,about,skills,email,phone,website,handle,projects').then(function(x){
+  call('GET','/rest/v1/profiles?handle=eq.'+encodeURIComponent(who)+'&select=full_name,headline,about,skills,email,phone,website,handle,projects,photo').then(function(x){
     var p=x.ok&&x.j&&x.j[0];
     if(!p){
       var c=el('div',undefined,'card');c.appendChild(el('h1','CV not found'));
@@ -170,7 +193,7 @@ function loadView(){
     document.title=p.full_name+' · Smart CV';
     var c=el('div',undefined,'card');
     var ini=p.full_name.split(/\s+/).slice(0,2).map(function(w){return w.charAt(0).toUpperCase();}).join('');
-    c.appendChild(el('div',ini,'avatar'));
+    if(p.photo&&/^https?:\/\//i.test(p.photo)){var ph=document.createElement('img');ph.src=p.photo;ph.alt=p.full_name;ph.className='avatar';ph.onerror=function(){ph.style.display='none';};c.appendChild(ph);}else{c.appendChild(el('div',ini,'avatar'));}
     c.appendChild(el('h1',p.full_name));
     if(p.headline){c.appendChild(el('p',p.headline,'sub'));}
     v.appendChild(c);
@@ -244,7 +267,7 @@ function loadMine(){
   call('GET','/rest/v1/profiles?user_id=eq.'+S.uid+'&select=*').then(function(x){
     var p=x.ok&&x.j&&x.j[0];
     if(p){
-      mine=p.handle;g('f_handle').value=p.handle;g('f_name').value=p.full_name||'';g('f_head').value=p.headline||'';
+      mine=p.handle;g('f_handle').value=p.handle;g('f_name').value=p.full_name||'';g('f_head').value=p.headline||'';g('f_photo').value=p.photo||'';
       g('f_about').value=p.about||'';g('f_skills').value=p.skills||'';g('f_email').value=p.email||'';
       g('f_phone').value=p.phone||'';g('f_web').value=p.website||'';g('f_pub').checked=!!p.is_public;
       g('vw').textContent='Views: '+(p.views||0);PROJ=(p.projects&&p.projects.length)?p.projects:[];renderProj();
@@ -260,7 +283,7 @@ g('save').addEventListener('click',function(){
   if(web&&!/^https?:\/\//i.test(web)){web='https://'+web;}
   var body={user_id:S.uid,handle:h,full_name:nm,headline:g('f_head').value.trim(),about:g('f_about').value.trim(),
     skills:g('f_skills').value.trim(),email:g('f_email').value.trim(),phone:g('f_phone').value.trim(),website:web,
-    is_public:g('f_pub').checked,projects:collectProj(),updated_at:new Date().toISOString()};
+    is_public:g('f_pub').checked,projects:collectProj(),photo:fixUrl(g('f_photo').value),updated_at:new Date().toISOString()};
   say('Saving...');
   call('POST','/rest/v1/profiles?on_conflict=user_id',body,{Prefer:'resolution=merge-duplicates,return=minimal'}).then(function(x){
     if(x.ok){mine=h;g('f_web').value=web;updateLink();say('Saved. Your link: '+linkFor(h),'ok');return;}
@@ -315,4 +338,20 @@ g('f_name').addEventListener('input',function(){
 show();
 })();
 </script><footer id="sasi-foot" style="text-align:center;padding:20px 12px 84px;font:13px/1.5 system-ui,sans-serif;opacity:.75">&copy; 2026 SASI Developers. All rights reserved.<br>Developed by SASI Developers &middot; NAHOM ZEWGE, SE/CEO</footer>
+<script id="cv-build">(function(){var v=document.getElementById("view");if(!v){return;}
+function lab(h){return /^mailto:/i.test(h)?"Email":/^tel:/i.test(h)?"Call":"Website";}
+function build(){
+ var h=v.firstElementChild;if(!h||!h.querySelector(".avatar")||(" "+h.className+" ").indexOf(" cvhero ")>=0){return;}
+ if((" "+v.className+" ").indexOf(" cv ")<0){v.className=(v.className+" cv").replace(/^ /,"");}
+ if(document.body.className.indexOf("cvmode")<0){document.body.className+=" cvmode";}
+ h.className+=" cvhero";
+ var av=h.querySelector(".avatar"),hd=document.createElement("div");hd.className="hd";
+ [].slice.call(h.children).forEach(function(k){if(k!==av){hd.appendChild(k);}});
+ var bt=document.createElement("div");bt.className="cvbtns noprint";
+ [].forEach.call(v.querySelectorAll(".contact a"),function(a){var h2=a.getAttribute("href")||"";if(!/^(mailto:|tel:|https?:)/i.test(h2)){return;}
+  var c=document.createElement("a");c.href=h2;c.textContent=lab(h2);if(/^https?:/i.test(h2)){c.target="_blank";c.rel="noopener noreferrer";}bt.appendChild(c);});
+ var pr=document.createElement("button");pr.type="button";pr.textContent="Save as PDF";pr.addEventListener("click",function(){window.print();});bt.appendChild(pr);
+ hd.appendChild(bt);h.appendChild(hd);
+}
+if(window.MutationObserver){new MutationObserver(build).observe(v,{childList:true});}build();})();</script>
 </body></html>

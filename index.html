@@ -196,6 +196,7 @@ body.editing .pill span:empty::before{content:"username";opacity:.6}
 <div class="row" style="margin-top:10px"><button class="seg" type="button" id="pup">Upload photo</button><button class="seg" type="button" id="prm">Remove photo</button></div>
 <h4>Text</h4><div class="row"><button class="seg" type="button" id="pedit">Edit all text</button><button class="seg" type="button" id="reset">Reset everything</button></div>
 <div class="row" style="margin-top:16px"><button type="button" id="psave" style="width:100%;background:var(--accent);color:var(--bg);border:0;border-radius:99px;padding:12px 20px;font:600 1rem var(--body);cursor:pointer">Save</button></div><small id="psmsg" aria-live="polite"></small>
+<div id="pc-row" hidden style="margin-top:14px"><h4>Online backup</h4><input id="pc-in" placeholder="Your access code" autocomplete="off" autocapitalize="characters" style="width:100%;box-sizing:border-box;font:500 1rem var(--body);padding:10px 12px;border-radius:10px;border:1.5px solid var(--rule);background:var(--surface);color:var(--ink);margin-bottom:8px"><button class="seg" type="button" id="pc-go">Keep my page online</button><small id="pc-msg" aria-live="polite"></small></div>
 <small>Try every option for free. Saving needs the one-time 200 birr unlock (Telebirr). Saved changes stay in this browser only.</small>
 </aside>
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Document viewer" hidden><div class="lbbar"><span id="lbt"></span><button type="button" class="btn" id="lbx">Close</button></div><img id="lbi" alt=""></div>
@@ -631,6 +632,103 @@ if(window.MutationObserver){
 })();
 </script>
 <script id="co-fix">(function(){var o=document.getElementById("co-code");if(!o){return;}var n=o.cloneNode(false);n.removeAttribute("maxlength");n.value="";o.parentNode.replaceChild(n,o);n.addEventListener("input",function(){var v=n.value.replace(/\D/g,"").slice(0,6);if(n.value!==v){n.value=v;}});})();</script>
-<script id="psave-js">(function(){var b=document.getElementById("psave"),m=document.getElementById("psmsg");if(!b){return;}b.addEventListener("click",function(){try{if(typeof saveAll==="function"){saveAll();}}catch(e){}try{if(typeof setS==="function"){setS({});}}catch(e){}var t="";try{t=sessionStorage.getItem("cv4-tok")||"";}catch(e){}m.textContent=t?"Saved. Your theme is stored for every device.":"Saved in this browser. Sign in as owner (#owner) to keep the theme on every device.";b.textContent="Saved";setTimeout(function(){b.textContent="Save";},1800);});})();</script>
+<script id="psave-js">(function(){var b=document.getElementById("psave"),m=document.getElementById("psmsg");if(!b){return;}b.addEventListener("click",function(){try{if(typeof saveAll==="function"){saveAll();}}catch(e){}try{if(typeof setS==="function"){setS({});}}catch(e){}var t="";try{t=sessionStorage.getItem("cv4-tok")||"";}catch(e){}var st=window.__pageSave?window.__pageSave():{paid:false,code:false};m.textContent=st.paid?(st.code?"Saved online. It is kept for every device.":"Saved. Enter your access code under Online backup to keep it on every device."):(t?"Saved. Your changes are kept for every device.":"Pay and unlock editing first. Then your changes are saved.");b.textContent="Saved";setTimeout(function(){b.textContent="Save";},1800);});})();</script>
+<script id="page-sync">
+(function(){
+var SBU='https://qypbgwpmsbzmlgoqjmka.supabase.co',SBK='sb_publishable_7t9NTnuiv3yLpzkwghAFxw_wjoq4cS5';
+var KT='cv4-theme',KX='cv4-text',KP='cv4-photo',PC='cv4-pcode',PT='cv4-pt';
+var cand='',last=null,busy=false,ready=false,ticking=false,tip=null,tt=null;
+function $(i){return document.getElementById(i);}
+function paid(){try{return localStorage.getItem('cv4-paid')==='ok1';}catch(e){return false;}}
+function pcode(){try{return localStorage.getItem(PC)||'';}catch(e){return '';}}
+function rpc(fn,body){
+  return fetch(SBU+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:SBK,Authorization:'Bearer '+SBK},body:JSON.stringify(body)})
+  .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};},function(){return {ok:r.ok,j:null};});});
+}
+function note(t,bad){
+  if(!tip){tip=document.createElement('div');
+    tip.style.cssText='position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 58px);z-index:60;padding:8px 14px;border-radius:99px;font:600 .85rem system-ui,sans-serif;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.3)';
+    document.body.appendChild(tip);}
+  tip.textContent=t;tip.style.background=bad?'#a32020':'#1d1417';tip.style.display='block';
+  clearTimeout(tt);tt=setTimeout(function(){tip.style.display='none';},2200);
+}
+function snap(){var o={theme:null,text:null,photo:null};try{o.theme=localStorage.getItem(KT);o.text=localStorage.getItem(KX);o.photo=localStorage.getItem(KP);}catch(e){}return o;}
+function hs(s){s=s||'';var h=0;for(var i=0;i<s.length;i+=97){h=(h*31+s.charCodeAt(i))|0;}return h+':'+s.length;}
+function sig(o){return hs(o.theme)+'|'+hs(o.text)+'|'+hs(o.photo);}
+function shrink(p,cb){
+  if(!p||p.indexOf('data:image')!==0||p.length<120000){cb(p);return;}
+  var im=new Image();
+  im.onload=function(){
+    var k=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    var u=p;try{u=c.toDataURL('image/jpeg',0.75);}catch(e){}
+    cb(u);
+  };
+  im.onerror=function(){cb(p.length<600000?p:undefined);};
+  im.src=p;
+}
+function push(){
+  if(!paid()||!pcode()||busy){return;}
+  busy=true;var s=snap();
+  shrink(s.photo,function(ph){
+    var d={t:Date.now(),theme:s.theme,text:s.text};if(ph!==undefined){d.photo=ph;}
+    rpc('save_page',{p_code:pcode(),p_data:d}).then(function(r){
+      busy=false;
+      if(r.ok){last=sig(s);try{localStorage.setItem(PT,String(d.t));}catch(e){}note('Saved online');}
+      else{note('Not saved online. Check your access code.',true);}
+    }).catch(function(){busy=false;note('Not saved online. No connection.',true);});
+  });
+}
+function put(k,v){try{if(v===null||v===undefined){localStorage.removeItem(k);}else{localStorage.setItem(k,v);}}catch(e){}}
+function pull(){
+  return rpc('load_page',{p_code:pcode()}).then(function(r){
+    var d=r.ok?r.j:null,mine=0;try{mine=Number(localStorage.getItem(PT)||0);}catch(e){}
+    if(d&&typeof d==='object'&&d.t&&d.t>mine){
+      put(KT,d.theme);put(KX,d.text);if('photo' in d){put(KP,d.photo);}
+      put(PT,String(d.t));location.reload();return true;
+    }
+    return false;
+  }).catch(function(){return false;});
+}
+function tick(){
+  if(!ready||!paid()||!pcode()||busy){return;}
+  if(sig(snap())!==last){push();}
+}
+function start(){
+  if(ticking){return;}ticking=true;
+  pull().then(function(done){if(!done){ready=true;}});
+  setInterval(tick,3000);
+}
+function ui(){
+  var row=$('pc-row');if(!row){return;}
+  row.hidden=!paid();
+  var on=!!pcode();
+  $('pc-in').hidden=on;$('pc-go').hidden=on;
+  $('pc-msg').textContent=on?'Online backup is on. Your page is saved for every device.':'';
+}
+document.addEventListener('click',function(e){
+  var t=e.target;
+  if(t&&t.id==='unlock'){var i=$('code');cand=i?i.value.trim().toUpperCase():'';
+    var n=0,iv=setInterval(function(){
+      if(paid()&&cand){clearInterval(iv);try{localStorage.setItem(PC,cand);}catch(x){}cand='';ui();start();}
+      else if(++n>40){clearInterval(iv);}
+    },500);}
+},true);
+var go=$('pc-go');
+if(go){go.addEventListener('click',function(){
+  var c=$('pc-in').value.trim().toUpperCase(),m=$('pc-msg');
+  if(!c){m.textContent='Enter your access code.';return;}
+  m.textContent='Checking...';
+  rpc('check_code',{c:c}).then(function(r){
+    if(r.ok&&r.j===true){try{localStorage.setItem(PC,c);}catch(x){}ui();start();}
+    else{m.textContent='Wrong code.';}
+  }).catch(function(){m.textContent='Could not reach the server.';});
+});}
+window.__pageSave=function(){last=null;push();return {paid:paid(),code:!!pcode()};};
+ui();
+if(paid()&&pcode()){start();}
+})();
+</script>
 </body>
 </html>
