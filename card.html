@@ -70,6 +70,7 @@ a{color:var(--acc)}
     <label for="f_email">Contact email (shown publicly)</label><input id="f_email" maxlength="120">
     <label for="f_phone">Contact phone (shown publicly)</label><input id="f_phone" maxlength="30">
     <label for="f_web">Website or LinkedIn link</label><input id="f_web" maxlength="200" placeholder="https://">
+        <label>Projects (shown on your public page)</label><div id="projbox"></div><button id="addproj" type="button" class="alt">Add project</button>
     <label class="chk"><input id="f_pub" type="checkbox" checked> Make my CV public (anyone with the link can see it)</label>
     <button id="save" type="button">Save my CV</button>
     <button id="prev" type="button" class="alt">Preview my page</button>
@@ -116,10 +117,44 @@ function show(){
   if(who){loadView();}else if(S){loadMine();}
 }
 
+/* ---------- projects editor ---------- */
+var PROJ=[];
+function projField(i,k,ph,max,area){
+  var f=document.createElement(area?'textarea':'input');
+  f.placeholder=ph;f.maxLength=max;f.value=PROJ[i][k]||'';f.style.marginBottom='6px';
+  f.addEventListener('input',function(){PROJ[i][k]=f.value;});
+  return f;
+}
+function renderProj(){
+  var box=g('projbox');box.textContent='';
+  PROJ.forEach(function(p,i){
+    var d=document.createElement('div');
+    d.style.cssText='border:1px solid rgba(128,128,128,.4);border-radius:10px;padding:10px;margin-bottom:10px';
+    d.appendChild(projField(i,'name','Project name',80));
+    d.appendChild(projField(i,'role','Your role, for example Founder',120));
+    d.appendChild(projField(i,'desc','Short description',400,true));
+    d.appendChild(projField(i,'link','Project link (https://...)',300));
+    d.appendChild(projField(i,'logo','Logo image link (optional)',300));
+    var b=document.createElement('button');b.type='button';b.className='alt';b.textContent='Remove project';
+    b.addEventListener('click',function(){PROJ.splice(i,1);renderProj();});
+    d.appendChild(b);box.appendChild(d);
+  });
+}
+function fixUrl(v){v=(v||'').trim();if(v&&!/^https?:\/\//i.test(v)){v='https://'+v;}return v.slice(0,300);}
+function collectProj(){
+  var out=[];
+  PROJ.forEach(function(p){
+    var n=(p.name||'').trim();if(!n){return;}
+    out.push({name:n.slice(0,80),role:(p.role||'').trim().slice(0,120),desc:(p.desc||'').trim().slice(0,400),link:fixUrl(p.link),logo:fixUrl(p.logo)});
+  });
+  return out;
+}
+g('addproj').addEventListener('click',function(){PROJ.push({});renderProj();});
+
 /* ---------- public page ---------- */
 function loadView(){
   var v=g('view');v.textContent='';
-  call('GET','/rest/v1/profiles?handle=eq.'+encodeURIComponent(who)+'&select=full_name,headline,about,skills,email,phone,website,handle').then(function(x){
+  call('GET','/rest/v1/profiles?handle=eq.'+encodeURIComponent(who)+'&select=full_name,headline,about,skills,email,phone,website,handle,projects').then(function(x){
     var p=x.ok&&x.j&&x.j[0];
     if(!p){
       var c=el('div',undefined,'card');c.appendChild(el('h1','CV not found'));
@@ -138,6 +173,24 @@ function loadView(){
       var s=el('div',undefined,'card');s.appendChild(el('h2','Skills'));var ch=el('div',undefined,'chips');
       p.skills.split(',').forEach(function(t){t=t.trim();if(t){ch.appendChild(el('span',t));}});
       s.appendChild(ch);v.appendChild(s);
+    }
+    if(p.projects&&p.projects.length){
+      var pc=el('div',undefined,'card');pc.appendChild(el('h2','Projects'));
+      p.projects.forEach(function(q){
+        if(!q||!q.name){return;}
+        var row=el('div');row.style.cssText='display:flex;gap:14px;align-items:flex-start;margin-top:14px';
+        if(q.logo&&/^https?:\/\//i.test(q.logo)){
+          var im=document.createElement('img');im.src=q.logo;im.alt=q.name+' logo';
+          im.style.cssText='width:72px;height:72px;object-fit:contain;border-radius:10px;flex:none';row.appendChild(im);
+        }
+        var bd=el('div');bd.style.minWidth='0';
+        bd.appendChild(el('h3',q.name));
+        if(q.role){bd.appendChild(el('p',q.role,'sub'));}
+        if(q.desc){var dp=el('p',q.desc);dp.style.whiteSpace='pre-wrap';bd.appendChild(dp);}
+        if(q.link&&/^https?:\/\//i.test(q.link)){var la=el('a','Visit project');la.href=q.link;la.rel='noopener noreferrer';la.target='_blank';bd.appendChild(la);}
+        row.appendChild(bd);pc.appendChild(row);
+      });
+      v.appendChild(pc);
     }
     var ct=el('div',undefined,'card contact');ct.appendChild(el('h2','Contact'));var n=0;
     if(p.email&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)){var ae=el('a',p.email);ae.href='mailto:'+p.email;ct.appendChild(ae);n++;}
@@ -188,7 +241,7 @@ function loadMine(){
       mine=p.handle;g('f_handle').value=p.handle;g('f_name').value=p.full_name||'';g('f_head').value=p.headline||'';
       g('f_about').value=p.about||'';g('f_skills').value=p.skills||'';g('f_email').value=p.email||'';
       g('f_phone').value=p.phone||'';g('f_web').value=p.website||'';g('f_pub').checked=!!p.is_public;
-      g('vw').textContent='Views: '+(p.views||0);
+      g('vw').textContent='Views: '+(p.views||0);PROJ=(p.projects&&p.projects.length)?p.projects:[];renderProj();
     }
     updateLink();
   }).catch(function(){say('Could not load your CV.','err');});
@@ -201,7 +254,7 @@ g('save').addEventListener('click',function(){
   if(web&&!/^https?:\/\//i.test(web)){web='https://'+web;}
   var body={user_id:S.uid,handle:h,full_name:nm,headline:g('f_head').value.trim(),about:g('f_about').value.trim(),
     skills:g('f_skills').value.trim(),email:g('f_email').value.trim(),phone:g('f_phone').value.trim(),website:web,
-    is_public:g('f_pub').checked,updated_at:new Date().toISOString()};
+    is_public:g('f_pub').checked,projects:collectProj(),updated_at:new Date().toISOString()};
   say('Saving...');
   call('POST','/rest/v1/profiles?on_conflict=user_id',body,{Prefer:'resolution=merge-duplicates,return=minimal'}).then(function(x){
     if(x.ok){mine=h;g('f_web').value=web;updateLink();say('Saved. Your link: '+linkFor(h),'ok');return;}
