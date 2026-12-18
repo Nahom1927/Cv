@@ -12,6 +12,11 @@ button.alt{background:transparent;color:inherit;border:1px solid #6b5a52}
 .code{font-size:2rem;letter-spacing:.15em;text-align:center;padding:16px;border:2px dashed #d9a6a0;border-radius:12px;margin:12px 0}
 #msg{min-height:1.4em}.err{color:#ff9b9b}.ok{color:#9be5a6}
 table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:8px 4px;border-bottom:1px solid #3a302b;text-align:left}
+#notif{position:fixed;top:0;left:0;right:0;padding:14px 16px;padding-top:calc(14px + env(safe-area-inset-top,0px));background:#d9a6a0;color:#14110f;font-weight:600;display:flex;gap:12px;align-items:center;justify-content:space-between;z-index:10}
+#notif[hidden]{display:none}
+#notif button{width:auto;margin:0;background:#14110f;color:#f3ece6}
+.inrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #3a302b}
+.inrow button{width:auto;margin:0;padding:10px 18px}
 </style></head><body>
 <h1>Payment verification</h1>
 <div id="login">
@@ -34,12 +39,20 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:8px 4px;
     <button class="alt" id="send" type="button">Send by SMS</button>
   </div>
   </div><!--newbox-->
+  <div id="incoming">
+  <h2>Incoming payments</h2>
+  <p>Check each payment in your Telebirr app before you tap Verify.</p>
+  <div id="inlist"></div>
+  <button class="alt" id="ntest" type="button">Test sound</button>
+  </div>
+  
   <h2>Recent payments</h2>
   <p id="pcount" style="font-weight:600"></p>
   <button class="alt" id="refresh" type="button">Refresh now</button>
   <table><thead><tr><th>Date</th><th>Transaction</th><th>Customer</th><th>Code</th></tr></thead><tbody id="rows"></tbody></table>
   <button class="alt" id="out" type="button" style="margin-top:20px">Sign out</button>
 </div>
+<div id="notif" hidden><span id="ntext"></span><button id="ndis" type="button">OK</button></div>
 <p id="msg" role="status"></p>
 <script>
 (function(){
@@ -63,7 +76,7 @@ g('newpay').addEventListener('click',function(){
   g('newpay').textContent=b.hidden?'+ New payment':'Close';
   if(!b.hidden){g('txn').focus();}
 });
-g('out').addEventListener('click',function(){T=null;g('result').hidden=true;say('Signed out.');show();});
+g('out').addEventListener('click',function(){T=null;seen=null;g('result').hidden=true;say('Signed out.');show();});
 g('ver').addEventListener('click',function(){
   var t=g('txn').value.trim();
   if(!t){say('Enter the transaction number.','err');return;}
@@ -82,11 +95,53 @@ g('copy').addEventListener('click',function(){
 g('send').addEventListener('click',function(){
   location.href='sms:?body='+encodeURIComponent('Thank you! Your access code is: '+lastCode);
 });
+var seen=null,ac=null;
+document.addEventListener('click',function(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended'){ac.resume();}}catch(e){}},{once:true});
+function tone(){try{
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  if(ac.state==='suspended'){ac.resume();}
+  var t=ac.currentTime;
+  [880,1175,880,1175].forEach(function(f,i){
+    var o=ac.createOscillator(),gn=ac.createGain(),st=t+i*0.22;
+    o.type='sine';o.frequency.value=f;o.connect(gn);gn.connect(ac.destination);
+    gn.gain.setValueAtTime(0.0001,st);gn.gain.exponentialRampToValueAtTime(0.4,st+0.02);gn.gain.exponentialRampToValueAtTime(0.0001,st+0.2);
+    o.start(st);o.stop(st+0.22);
+  });
+}catch(e){}}
+function dismissN(){g('notif').hidden=true;document.title='Admin · Payments';}
+g('ndis').addEventListener('click',dismissN);
+g('ntest').addEventListener('click',function(){tone();});
+function onData(a){
+  var p=a.filter(function(x){return x.status==='pending';});
+  var box=g('inlist');box.textContent='';
+  if(!p.length){var e=document.createElement('p');e.textContent='No incoming payments right now.';box.appendChild(e);}
+  p.forEach(function(x){
+    var row=document.createElement('div');row.className='inrow';
+    var info=document.createElement('div');
+    var s1=document.createElement('strong');s1.textContent=x.txn;
+    var s2=document.createElement('small');s2.textContent=new Date(x.created_at).toLocaleTimeString()+(x.payer?' · '+x.payer:'');
+    info.appendChild(s1);info.appendChild(document.createElement('br'));info.appendChild(s2);
+    var b=document.createElement('button');b.type='button';b.textContent='Verify';
+    b.addEventListener('click',function(){g('txn').value=x.txn;g('payer').value=x.payer||'';g('ver').click();});
+    row.appendChild(info);row.appendChild(b);box.appendChild(row);
+  });
+  var cur={};p.forEach(function(x){cur[x.txn]=1;});
+  if(seen){
+    var fresh=p.filter(function(x){return !seen[x.txn];});
+    if(fresh.length){
+      g('ntext').textContent='New payment: '+fresh[0].txn+(fresh.length>1?' (+'+(fresh.length-1)+' more)':'');
+      g('notif').hidden=false;document.title='('+p.length+') New payment';tone();
+      if(navigator.vibrate){navigator.vibrate(200);}
+    }
+  }
+  seen=cur;
+  if(!p.length){dismissN();}
+}
 function load(){
   fetch(U+'/rest/v1/payments?select=txn,payer,code,status,created_at&order=status.asc,created_at.desc&limit=50',{headers:H()})
   .then(function(r){if(!r.ok){throw 1;}return r.json();})
   .then(function(a){
-    var tb=g('rows');tb.textContent='';var pc=a.filter(function(x){return x.status==='pending';}).length;g('pcount').textContent=pc?('Waiting for verification: '+pc):'No pending payments';
+    onData(a);var tb=g('rows');tb.textContent='';var pc=a.filter(function(x){return x.status==='pending';}).length;g('pcount').textContent=pc?('Waiting for verification: '+pc):'No pending payments';
     a.forEach(function(p){
       var tr=document.createElement('tr');
       [new Date(p.created_at).toLocaleDateString(),p.txn,p.payer||''].forEach(function(v){
