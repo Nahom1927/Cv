@@ -210,8 +210,9 @@ g('save').addEventListener('click',function(){
   }).catch(function(){say('Could not reach the server.','err');});
 });
 g('cp').addEventListener('click',function(){
-  if(!mine){say('Save your CV first.','err');return;}
-  copyText(linkFor(mine));
+  var l=curLink();
+  if(!l){flash(g('cp'),'Save first');return;}
+  copyText(l);flash(g('cp'),'Copied!');
 });
 g('wa').addEventListener('click',function(){
   if(!mine){say('Save your CV first.','err');return;}
@@ -222,14 +223,17 @@ g('tg').addEventListener('click',function(){
   window.open('https://t.me/share/url?url='+encodeURIComponent(linkFor(mine))+'&text='+encodeURIComponent('My CV'),'_blank');
 });
 g('sh').addEventListener('click',function(){
-  if(!mine){say('Save your CV first.','err');return;}
-  if(navigator.share){navigator.share({title:'My Smart CV',url:linkFor(mine)}).catch(function(){});}
-  else copyText(linkFor(mine));
+  var l=curLink();
+  if(!l){flash(g('sh'),'Save first');return;}
+  if(navigator.share){navigator.share({title:'My Smart CV',url:l}).catch(function(e){if(!e||e.name!=='AbortError'){copyText(l);flash(g('sh'),'Copied!');}});}
+  else{copyText(l);flash(g('sh'),'Copied!');}
 });
 g('prev').addEventListener('click',function(){
   if(!mine){say('Save your CV first.','err');return;}
   window.open(linkFor(mine),'_blank');
 });
+function flash(b,t){var o=b.getAttribute('data-l')||b.textContent;b.setAttribute('data-l',o);b.textContent=t;setTimeout(function(){b.textContent=o;},1800);}
+function curLink(){var h=mine||g('f_handle').value.trim().toLowerCase();return h?linkFor(h):'';}
 function copyText(t){
   function ok(){say('Link copied.','ok');}
   function fb(){
