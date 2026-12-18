@@ -521,7 +521,7 @@ function view(name){
 }
 function show(rows){
   list.textContent='';
-  if(!rows.length){msg.textContent+=' This person has no files yet.';return;}
+  if(!rows.length){return;}
   rows.forEach(function(r){
     var li=document.createElement('li');
     li.style.cssText='display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0';
