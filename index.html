@@ -158,9 +158,10 @@ body.editing .pill span:empty::before{content:"username";opacity:.6}
 <details class="ddrop"><summary>Documents (<span id="dcount">0</span>) (tap to open)</summary><ul class="docs" id="docs"></ul></details>
 <div class="myfiles" id="myfiles"><h3>My files</h3>
 <div id="mf-auth"><input id="mf-em" type="email" placeholder="Email" autocomplete="username"> <input id="mf-pw" type="password" placeholder="Password (min 6)" autocomplete="current-password"> <button class="btn" type="button" id="mf-in">Sign in</button> <button class="btn alt" type="button" id="mf-up">Sign up</button></div>
-<div id="mf-app" hidden><input id="mf-file" type="file" accept="image/jpeg,image/png,application/pdf"> <button class="btn" type="button" id="mf-send">Upload</button> <button class="btn alt" type="button" id="mf-out">Sign out</button><ul id="mf-list"></ul></div>
+<div id="mf-app" hidden><input id="mf-file" type="file" accept="image/jpeg,image/png,application/pdf"> <button class="btn" type="button" id="mf-send">Upload</button> <button class="btn alt" type="button" id="mf-out">Sign out</button><p><button class="btn alt" type="button" id="cc-make">Create company code</button> <strong id="cc-out"></strong></p><ul id="mf-list"></ul></div>
 <p id="mf-msg" role="status"></p></div>
 <div class="adddoc"><a class="btn alt" target="_blank" rel="noopener noreferrer" href="https://wa.me/251911898184?text=Hello%20Nahom%2C%20please%20share%20your%20documents%20with%20me.">Request access</a> <button class="btn alt" type="button" id="ownerbtn">Owner sign in</button></div>
+<div class="adddoc" id="coBox"><input id="co-code" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit company code" autocomplete="off"><button class="btn" type="button" id="co-go">Open documents</button><small id="co-msg" aria-live="polite"></small></div><ul class="docs" id="co-list"></ul>
 <div class="adddoc" id="ownerbox" hidden><input id="oem" type="email" placeholder="Owner email" autocomplete="username"><input id="opw" type="password" placeholder="Password" autocomplete="current-password"><button class="btn" type="button" id="osign">Sign in</button></div>
 </section>
 </main>
@@ -491,5 +492,63 @@ document.addEventListener('click',function(e){
 <a id="scvlink" href="card.html" title="Create & share your Smart CV" aria-label="Create and share your Smart CV" style="position:fixed;right:14px;bottom:14px;z-index:9;width:52px;height:52px;border-radius:50%;background:#0f766e;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.35);text-decoration:none"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16.3c.6-1.6 1.9-2.4 3.2-2.4s2.6.8 3.2 2.4"/><path d="M15 10h3.5M15 13.5h2.5"/></svg></a>
 <footer id="sasi-foot" style="text-align:center;padding:20px 12px 84px;font:13px/1.5 system-ui,sans-serif;opacity:.75">&copy; 2026 SASI Developers. All rights reserved.<br>Developed by SASI Developers &middot; NAHOM ZEWGE, SE/CEO</footer>
 <script>(function(){var l=document.getElementById("docs"),c=document.getElementById("dcount");if(!l||!c){return;}function u(){c.textContent=l.children.length;}u();window.addEventListener("load",u);if(window.MutationObserver){new MutationObserver(u).observe(l,{childList:true});}})();</script>
+<script>
+(function(){
+var SBU='https://qypbgwpmsbzmlgoqjmka.supabase.co',SBK='sb_publishable_7t9NTnuiv3yLpzkwghAFxw_wjoq4cS5',B='user-docs',tok='';
+function q(i){return document.getElementById(i);}
+function rpc(fn,body,t){
+  return fetch(SBU+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:SBK,Authorization:'Bearer '+(t||SBK)},body:JSON.stringify(body)})
+  .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});});
+}
+var mk=q('cc-make');
+if(mk){mk.addEventListener('click',function(){
+  var t='';try{t=sessionStorage.getItem('cv4-utok')||'';}catch(e){}
+  var out=q('cc-out');
+  if(!t){out.textContent='Sign in first.';return;}
+  out.textContent='...';
+  rpc('create_company_code',{},t).then(function(r){
+    if(r.ok&&typeof r.j==='string'){out.textContent=r.j+'  (valid 15 min, works once)';}
+    else{out.textContent=(r.j&&r.j.message)||'Could not create a code.';}
+  }).catch(function(){out.textContent='Could not reach the server.';});
+});}
+var go=q('co-go'),list=q('co-list'),msg=q('co-msg');
+function view(name){
+  var w=window.open('','_blank');
+  var p=name.split('/').map(encodeURIComponent).join('/');
+  fetch(SBU+'/storage/v1/object/authenticated/'+B+'/'+p,{headers:{apikey:SBK,Authorization:'Bearer '+SBK,'x-company-token':tok}})
+  .then(function(r){if(!r.ok){throw 0;}return r.blob();})
+  .then(function(b){var u=URL.createObjectURL(b);if(w){w.location=u;}else{location.href=u;}})
+  .catch(function(){if(w){w.close();}msg.textContent='Could not open that file.';});
+}
+function show(rows){
+  list.textContent='';
+  if(!rows.length){msg.textContent+=' This person has no files yet.';return;}
+  rows.forEach(function(r){
+    var li=document.createElement('li');
+    li.style.cssText='display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 0';
+    var sp=document.createElement('span');sp.textContent=r.fname.split('/').pop();sp.style.cssText='min-width:0;overflow-wrap:anywhere';
+    var b=document.createElement('button');b.type='button';b.className='btn alt';b.textContent='View';
+    b.addEventListener('click',function(){view(r.fname);});
+    li.appendChild(sp);li.appendChild(b);list.appendChild(li);
+  });
+}
+if(go){go.addEventListener('click',function(){
+  var c=q('co-code').value.replace(/\D/g,'');
+  if(c.length!==6){msg.textContent='Enter the 6-digit code.';return;}
+  msg.textContent='Checking...';
+  rpc('redeem_company_code',{p_code:c}).then(function(r){
+    if(!r.ok){msg.textContent=(r.j&&r.j.message)||'Error.';return;}
+    if(r.j.error){msg.textContent='Wrong or expired code.';return;}
+    tok=r.j.token;q('co-code').value='';
+    var end=new Date(r.j.expires_at);
+    msg.textContent='Access open until '+end.toLocaleTimeString()+'.';
+    setTimeout(function(){tok='';list.textContent='';msg.textContent='Access ended.';},Math.max(1000,end.getTime()-Date.now()));
+    return rpc('company_list',{p_token:tok}).then(function(l){
+      if(l.ok&&l.j.length!==undefined){show(l.j);}else{msg.textContent=(l.j&&l.j.message)||'Could not load files.';}
+    });
+  }).catch(function(){msg.textContent='Could not reach the server.';});
+});}
+})();
+</script>
 </body>
 </html>
