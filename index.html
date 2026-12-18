@@ -303,7 +303,7 @@ inp.addEventListener('change',function(){var sk=[],OK=['pdf','png','jpg','jpeg',
   [].slice.call(inp.files).forEach(function(f){var i=f.name.lastIndexOf('.'),x=i<0?'':f.name.slice(i+1).toLowerCase();
     if(OK.indexOf(x)<0){sk.push(f.name+' (type not supported)');return;}
     if(f.size>10*1048576){sk.push(f.name+' (over 10 MB)');return;}
-    if(extra.length>=10){sk.push(f.name+' (10 file limit)');return;}
+    
     extra.push({f:f,e:x,u:['png','jpg','jpeg','webp'].indexOf(x)>=0?URL.createObjectURL(f):null});});
   inp.value='';render();msg.textContent=sk.length?'Not added: '+sk.join(', '):'Files added. They stay until you reload.';});
 $('ownerbtn').addEventListener('click',function(){$('ownerbox').hidden=false;$('oem').focus();});
@@ -399,7 +399,7 @@ g('mf-up').addEventListener('click',function(){
 });
 g('mf-out').addEventListener('click',function(){out('Signed out.');});
 function list(){
-  fetch(SBU+'/storage/v1/object/list/'+B,{method:'POST',headers:H({'Content-Type':'application/json'}),body:JSON.stringify({prefix:U+'/',limit:100,sortBy:{column:'created_at',order:'desc'}})})
+  fetch(SBU+'/storage/v1/object/list/'+B,{method:'POST',headers:H({'Content-Type':'application/json'}),body:JSON.stringify({prefix:U+'/',limit:1000,sortBy:{column:'created_at',order:'desc'}})})
   .then(function(r){if(r.status===401||r.status===400){throw 1;}return r.json();})
   .then(function(a){
     var ul=g('mf-list');ul.textContent='';
