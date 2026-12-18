@@ -139,7 +139,7 @@ function onData(a){
 }
 function load(){
   fetch(U+'/rest/v1/payments?select=txn,payer,code,status,created_at&order=status.asc,created_at.desc&limit=50',{headers:H()})
-  .then(function(r){if(!r.ok){throw 1;}return r.json();})
+  .then(function(r){if(!r.ok){throw new Error('HTTP '+r.status);}return r.json();})
   .then(function(a){
     onData(a);var tb=g('rows');tb.textContent='';var pc=a.filter(function(x){return x.status==='pending';}).length;g('pcount').textContent=pc?('Waiting for verification: '+pc):'No pending payments';
     a.forEach(function(p){
@@ -155,7 +155,7 @@ function load(){
       }else{td.textContent=p.code||'';}
       tr.appendChild(td);tb.appendChild(tr);
     });
-  }).catch(function(){say('Could not load payments. Sign in as the owner.','err');});
+  }).catch(function(e){console.error(e);say('Could not load payments: '+(e&&e.message?e.message:e),'err');});
 }
 show();
 })();
