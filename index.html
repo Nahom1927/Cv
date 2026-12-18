@@ -540,7 +540,7 @@ if(go){go.addEventListener('click',function(){
     if(r.j.error){msg.textContent='Wrong or expired code.';return;}
     tok=r.j.token;window.__coTok=tok;q('co-code').value='';
     var end=new Date(r.j.expires_at);
-    msg.textContent='Access open until '+end.toLocaleTimeString()+'.';
+    msg.textContent='Access open until '+end.toLocaleTimeString()+'.';var dd=document.querySelector('details.ddrop');if(dd){dd.open=true;try{dd.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){}}
     setTimeout(function(){tok='';window.__coTok='';list.textContent='';msg.textContent='Access ended.';},Math.max(1000,end.getTime()-Date.now()));
     return rpc('company_list',{p_token:tok}).then(function(l){
       if(l.ok&&l.j.length!==undefined){show(l.j);}else{msg.textContent=(l.j&&l.j.message)||'Could not load files.';}
