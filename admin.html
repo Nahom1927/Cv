@@ -57,19 +57,35 @@ function render(rows){
   var box = $('tbl');
   box.textContent = '';
   if(!rows.length){ box.textContent = 'No payments yet.'; return; }
-  var keys = Object.keys(rows[0]);
+  var cols = ['id','txn','payer','status','code','created_at'];
   var t = document.createElement('table');
   var h = document.createElement('tr');
-  keys.forEach(function(k){ var th = document.createElement('th'); th.textContent = k; h.appendChild(th); });
+  cols.concat(['action']).forEach(function(k){ var th = document.createElement('th'); th.textContent = k; h.appendChild(th); });
   t.appendChild(h);
   rows.forEach(function(r){
     var tr = document.createElement('tr');
-    keys.forEach(function(k){
+    cols.forEach(function(k){
       var td = document.createElement('td');
       var v = r[k];
-      td.textContent = (v === null || v === undefined) ? '' : (typeof v === 'object' ? JSON.stringify(v) : String(v));
+      td.textContent = (v === null || v === undefined) ? '' : String(v);
+      if(k === 'code'){ td.style.fontWeight = 'bold'; td.style.letterSpacing = '2px'; }
       tr.appendChild(td);
     });
+    var act = document.createElement('td');
+    if(!r.code){
+      var b = document.createElement('button');
+      b.textContent = 'Approve';
+      b.style.width = 'auto'; b.style.margin = '0'; b.style.padding = '6px 12px';
+      b.onclick = function(){
+        b.disabled = true; b.textContent = '...';
+        sb.rpc('approve_payment', { p_id: r.id }).then(function(res){
+          if(res.error){ alert('Error: ' + res.error.message); b.disabled = false; b.textContent = 'Approve'; return; }
+          loadPayments();
+        });
+      };
+      act.appendChild(b);
+    } else { act.textContent = 'done'; }
+    tr.appendChild(act);
     t.appendChild(tr);
   });
   box.appendChild(t);
@@ -77,7 +93,7 @@ function render(rows){
 
 function loadPayments(){
   $('status').textContent = 'Loading...';
-  sb.from('payments').select('*').then(function(res){
+  sb.from('payments').select('*').order('created_at', { ascending: false }).then(function(res){
     if(res.error){
       $('status').textContent = 'Could not read payments: ' + res.error.message;
       return;
