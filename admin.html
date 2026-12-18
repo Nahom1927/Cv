@@ -20,6 +20,8 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:8px 4px;
   <button id="in" type="button">Sign in</button>
 </div>
 <div id="app" hidden>
+  <button id="newpay" type="button">+ New payment</button>
+  <div id="newbox" hidden>
   <h2>1. Check the payment in your Telebirr app</h2>
   <p>Confirm that 200 birr arrived and copy the transaction number from the receipt.</p>
   <h2>2. Verify and create the code</h2>
@@ -31,7 +33,10 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:8px 4px;
     <button class="alt" id="copy" type="button">Copy code</button>
     <button class="alt" id="send" type="button">Send by SMS</button>
   </div>
+  </div><!--newbox-->
   <h2>Recent payments</h2>
+  <p id="pcount" style="font-weight:600"></p>
+  <button class="alt" id="refresh" type="button">Refresh now</button>
   <table><thead><tr><th>Date</th><th>Transaction</th><th>Customer</th><th>Code</th></tr></thead><tbody id="rows"></tbody></table>
   <button class="alt" id="out" type="button" style="margin-top:20px">Sign out</button>
 </div>
@@ -42,7 +47,8 @@ var U='https://qypbgwpmsbzmlgoqjmka.supabase.co',K='sb_publishable_7t9NTnuiv3yLp
 function g(i){return document.getElementById(i);}
 function say(t,c){var m=g('msg');m.textContent=t;m.className=c||'';}
 function H(){return {'Content-Type':'application/json',apikey:K,Authorization:'Bearer '+(T||K)};}
-function show(){g('login').hidden=!!T;g('app').hidden=!T;if(T){load();}}
+var tm=null;
+function show(){g('login').hidden=!!T;g('app').hidden=!T;clearInterval(tm);if(T){load();tm=setInterval(load,5000);}}
 g('in').addEventListener('click',function(){
   say('Signing in...');
   fetch(U+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'Content-Type':'application/json',apikey:K},body:JSON.stringify({email:g('em').value.trim(),password:g('pw').value})})
@@ -50,6 +56,12 @@ g('in').addEventListener('click',function(){
     if(!j.access_token){say('Wrong email or password.','err');return;}
     T=j.access_token;g('pw').value='';say('');show();
   }).catch(function(){say('Could not reach the server.','err');});
+});
+g('refresh').addEventListener('click',function(){load();});
+g('newpay').addEventListener('click',function(){
+  var b=g('newbox');b.hidden=!b.hidden;
+  g('newpay').textContent=b.hidden?'+ New payment':'Close';
+  if(!b.hidden){g('txn').focus();}
 });
 g('out').addEventListener('click',function(){T=null;g('result').hidden=true;say('Signed out.');show();});
 g('ver').addEventListener('click',function(){
@@ -60,7 +72,7 @@ g('ver').addEventListener('click',function(){
   .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
   .then(function(x){
     if(!x.ok){say((x.j&&x.j.message)||'Could not verify.','err');return;}
-    lastCode=x.j;g('codeBox').textContent=lastCode;g('result').hidden=false;
+    lastCode=x.j;g('codeBox').textContent=lastCode;g('result').hidden=false;g('newbox').hidden=false;
     g('txn').value='';g('payer').value='';say('Payment recorded. Send this code to the customer.','ok');load();
   }).catch(function(){say('Could not reach the server.','err');});
 });
@@ -71,10 +83,10 @@ g('send').addEventListener('click',function(){
   location.href='sms:?body='+encodeURIComponent('Thank you! Your access code is: '+lastCode);
 });
 function load(){
-  fetch(U+'/rest/v1/payments?select=txn,payer,code,status,created_at&order=created_at.desc&limit=30',{headers:H()})
+  fetch(U+'/rest/v1/payments?select=txn,payer,code,status,created_at&order=status.asc,created_at.desc&limit=50',{headers:H()})
   .then(function(r){if(!r.ok){throw 1;}return r.json();})
   .then(function(a){
-    var tb=g('rows');tb.textContent='';
+    var tb=g('rows');tb.textContent='';var pc=a.filter(function(x){return x.status==='pending';}).length;g('pcount').textContent=pc?('Waiting for verification: '+pc):'No pending payments';
     a.forEach(function(p){
       var tr=document.createElement('tr');
       [new Date(p.created_at).toLocaleDateString(),p.txn,p.payer||''].forEach(function(v){
