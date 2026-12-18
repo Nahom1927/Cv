@@ -176,8 +176,8 @@ body.editing .pill span:empty::before{content:"username";opacity:.6}
 <h2 id="payt">Unlock editing</h2>
 <p>Edit your text, change your photo and keep your theme saved.</p><div class="price">200 birr · one-time · Telebirr</div>
 <ol><li>Send <b>200 birr</b> by Telebirr to <b>0911898184</b> (Nahom Zewge). <button class="btn alt" type="button" id="copyno">Copy number</button></li>
-<li>Enter your Telebirr transaction number, then send it to us by text message.<input id="txn" placeholder="Transaction number" autocomplete="off"><a class="btn alt" id="sms" href="sms:+251911898184">Send receipt by SMS</a></li>
-<li>We check the payment and reply with an access code. Enter it here.<input id="code" placeholder="Access code" autocomplete="off" autocapitalize="characters"></li></ol>
+<li>Enter your Telebirr transaction number, then send it to us here.<input id="txn" placeholder="Transaction number" autocomplete="off"><a class="btn alt" id="sms" href="sms:+251911898184">Send receipt</a></li>
+<li>We check the payment and your access code will appear here. Enter it here.<input id="code" placeholder="Access code" autocomplete="off" autocapitalize="characters"></li></ol>
 <div class="row"><button class="btn" type="button" id="unlock">Unlock</button><button class="btn alt" type="button" id="preview">Preview features first</button><button class="btn alt" type="button" id="payclose">Not now</button></div>
 <small id="paymsg" aria-live="polite">Preview lets you try everything, but nothing is saved until you unlock.</small></div></div>
 <aside class="panel" id="panel" hidden aria-label="Owner settings">
@@ -441,33 +441,46 @@ g('mf-send').addEventListener('click',function(){
 show();
 })();
 </script>
-<div id="paybox" style="max-width:420px;margin:24px auto;padding:16px">
-  <h3>Paid by Telebirr? Enter your receipt</h3>
-  <input id="ptx" placeholder="Telebirr transaction number" style="width:100%;padding:12px;margin:6px 0">
-  <input id="pph" placeholder="Your phone number" style="width:100%;padding:12px;margin:6px 0">
-  <button id="psend" type="button" style="width:100%;padding:12px">Send for verification</button>
-  <button id="pcheck" type="button" style="width:100%;padding:12px;margin-top:6px">Get my code</button>
-  <p id="pmsg" role="status"></p>
-</div>
+<!--RCPT-SCRIPT-->
 <script>
 (function(){
-var U='https://qypbgwpmsbzmlgoqjmka.supabase.co',K='sb_publishable_7t9NTnuiv3yLpzkwghAFxw_wjoq4cS5';
-function g(i){return document.getElementById(i);}
+var U='https://qypbgwpmsbzmlgoqjmka.supabase.co',K='sb_publishable_7t9NTnuiv3yLpzkwghAFxw_wjoq4cS5',timer=null;
 function rpc(fn,body){
   return fetch(U+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:K,Authorization:'Bearer '+K},body:JSON.stringify(body)})
   .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});});
 }
-g('psend').addEventListener('click',function(){
-  g('pmsg').textContent='Sending...';
-  rpc('submit_payment',{t:g('ptx').value,p:g('pph').value}).then(function(x){
-    g('pmsg').textContent=x.ok?'Received. After we check the payment, tap "Get my code".':((x.j&&x.j.message)||'Could not send.');
-  }).catch(function(){g('pmsg').textContent='Could not reach the server.';});
-});
-g('pcheck').addEventListener('click',function(){
-  rpc('get_my_code',{t:g('ptx').value,p:g('pph').value}).then(function(x){
-    g('pmsg').textContent=(x.ok&&x.j)?('Your code: '+x.j):'Not verified yet. Please try again in a few minutes.';
-  }).catch(function(){g('pmsg').textContent='Could not reach the server.';});
-});
+function inp(re){var a=document.getElementsByTagName('input');for(var i=0;i<a.length;i++){if(re.test(a[i].placeholder||'')){return a[i];}}return null;}
+function note(btn,t){
+  var n=document.getElementById('rcptmsg');
+  if(!n){n=document.createElement('p');n.id='rcptmsg';n.setAttribute('role','status');btn.parentNode.insertBefore(n,btn.nextSibling);}
+  n.textContent=t;
+}
+function poll(tx,btn,tries){
+  clearTimeout(timer);
+  rpc('get_my_code',{t:tx,p:''}).then(function(x){
+    if(x.ok&&x.j){
+      var c=inp(/access code/i);
+      if(c){c.value=x.j;c.dispatchEvent(new Event('input',{bubbles:true}));}
+      note(btn,'Payment verified. Your code: '+x.j+' (filled in below).');
+      return;
+    }
+    if(tries>0){timer=setTimeout(function(){poll(tx,btn,tries-1);},5000);}
+    else{note(btn,'Still checking. Come back later and tap Send receipt again to see your code.');}
+  }).catch(function(){note(btn,'Could not reach the server.');});
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('button,a'):null;
+  if(!b||!/send receipt/i.test(b.textContent)){return;}
+  e.preventDefault();e.stopImmediatePropagation();
+  var t=inp(/transaction/i),tx=t?t.value.trim():'';
+  if(!tx){note(b,'Enter your transaction number first.');return;}
+  note(b,'Sending...');
+  rpc('submit_payment',{t:tx,p:''}).then(function(x){
+    var m=(x.j&&x.j.message)||'';
+    if(x.ok||/already sent/i.test(m)){note(b,'Received. We are checking your payment. Your code will appear here automatically.');poll(tx,b,120);}
+    else{note(b,m||'Could not send.');}
+  }).catch(function(){note(b,'Could not reach the server.');});
+},true);
 })();
 </script>
 </body>
