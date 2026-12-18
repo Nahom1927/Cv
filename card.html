@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart CV</title>
+<meta name="description" content="Build your professional CV and share it with one link.">
+<meta property="og:title" content="Smart CV">
+<meta property="og:description" content="Build your professional CV and share it with one link.">
+<style>
+:root{--bg:#f6f4f1;--card:#fff;--ink:#1c1917;--mut:#6b625b;--acc:#0f766e;--onacc:#fff;--line:#e4dfd9}
+@media(prefers-color-scheme:dark){:root{--bg:#14110f;--card:#1f1a17;--ink:#f3ece6;--mut:#a89d94;--acc:#5eead4;--onacc:#0b1f1c;--line:#3a302b}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 60px}
+.brand{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.brand a{font-weight:800;font-size:1.2rem;color:var(--ink);text-decoration:none}
+.brand a span{color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+h1{font-size:1.5rem;margin:0 0 4px}h2{font-size:1rem;margin:0 0 10px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+label{display:block;font-size:.85rem;color:var(--mut);margin-top:12px}
+input,textarea,button{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-top:4px}
+textarea{min-height:110px;resize:vertical}
+button{background:var(--acc);color:var(--onacc);border:0;font-weight:700;cursor:pointer;margin-top:12px}
+button.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1 1 130px}
+.chk{display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--ink)}.chk input{width:auto;margin:0}
+#msg{min-height:1.4em;font-size:.95rem}.err{color:#dc2626}.ok{color:var(--acc)}
+.avatar{width:72px;height:72px;border-radius:50%;background:var(--acc);color:var(--onacc);display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:800;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips span{padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:.9rem}
+.sub{color:var(--mut);margin:0 0 12px}
+.linkbox{padding:12px;border:1px dashed var(--acc);border-radius:10px;word-break:break-all;margin-top:8px}
+a{color:var(--acc)}
+.contact a,.contact div{display:block;margin:4px 0}
+@media print{.noprint{display:none!important}body{background:#fff}.card{border:0;padding:0}}
+</style></head><body><div class="wrap">
+<div class="brand noprint"><a href="card.html">Smart<span> CV</span></a><a href="index.html" style="font-size:.9rem;font-weight:500">Main CV site</a></div>
+
+<div id="view" hidden></div>
+
+<div id="auth" hidden>
+  <div class="card">
+    <h1>Build your Smart CV</h1>
+    <p class="sub">Create a professional CV page and share it with one link.</p>
+    <label for="em">Email</label><input id="em" type="email" autocomplete="username">
+    <label for="pw">Password (8+ characters)</label><input id="pw" type="password" autocomplete="current-password">
+    <div class="row"><button id="si" type="button">Sign in</button><button id="su" type="button" class="alt">Create account</button></div>
+  </div>
+</div>
+
+<div id="editor" hidden>
+  <div class="card">
+    <h1>Your Smart CV</h1>
+    <p class="sub" id="who"></p>
+    <h2>Your link</h2>
+    <div class="linkbox" id="lnk">Save your CV to get your link.</div>
+    <div class="row">
+      <button id="cp" type="button" class="alt">Copy link</button>
+      <button id="wa" type="button" class="alt">WhatsApp</button>
+      <button id="tg" type="button" class="alt">Telegram</button>
+      <button id="sh" type="button" class="alt">Share</button>
+    </div>
+    <p class="sub" id="vw" style="margin-top:12px"></p>
+  </div>
+  <div class="card">
+    <h2>Your details</h2>
+    <label for="f_handle">Link name (letters, numbers, dashes; 3-30)</label><input id="f_handle" maxlength="30" autocapitalize="none">
+    <label for="f_name">Full name</label><input id="f_name" maxlength="80">
+    <label for="f_head">Job title, for example Software Engineer</label><input id="f_head" maxlength="120">
+    <label for="f_about">About you</label><textarea id="f_about" maxlength="1500"></textarea>
+    <label for="f_skills">Skills (separate with commas)</label><input id="f_skills" maxlength="400">
+    <label for="f_email">Contact email (shown publicly)</label><input id="f_email" maxlength="120">
+    <label for="f_phone">Contact phone (shown publicly)</label><input id="f_phone" maxlength="30">
+    <label for="f_web">Website or LinkedIn link</label><input id="f_web" maxlength="200" placeholder="https://">
+    <label class="chk"><input id="f_pub" type="checkbox" checked> Make my CV public (anyone with the link can see it)</label>
+    <button id="save" type="button">Save my CV</button>
+    <button id="prev" type="button" class="alt">Preview my page</button>
+    <button id="out" type="button" class="alt">Sign out</button>
+  </div>
+</div>
+
+<p id="msg" role="status"></p>
+</div>
+<script>
+(function(){
+var U='https://qypbgwpmsbzmlgoqjmka.supabase.co',K='sb_publishable_7t9NTnuiv3yLpzkwghAFxw_wjoq4cS5';
+var S=null,mine='',who=(new URLSearchParams(location.search).get('u')||'').toLowerCase().trim();
+try{S=JSON.parse(localStorage.getItem('scv')||'null');}catch(e){}
+function g(i){return document.getElementById(i);}
+function say(t,c){var m=g('msg');m.textContent=t||'';m.className=c||'';}
+function keep(){try{if(S){localStorage.setItem('scv',JSON.stringify(S));}else{localStorage.removeItem('scv');}}catch(e){}}
+function raw(method,path,body,extra){
+  var h={'Content-Type':'application/json',apikey:K,Authorization:'Bearer '+((S&&S.access)||K)};
+  if(extra){for(var k in extra){h[k]=extra[k];}}
+  return fetch(U+path,{method:method,headers:h,body:body?JSON.stringify(body):undefined}).then(function(r){
+    return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null;}catch(e){}return {ok:r.ok,status:r.status,j:j};});
+  });
+}
+function call(method,path,body,extra){
+  return raw(method,path,body,extra).then(function(x){
+    if(x.status===401&&S&&S.refresh){
+      return fetch(U+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{'Content-Type':'application/json',apikey:K},body:JSON.stringify({refresh_token:S.refresh})})
+      .then(function(r){return r.json();}).then(function(j){
+        if(j.access_token){S.access=j.access_token;S.refresh=j.refresh_token||S.refresh;keep();return raw(method,path,body,extra);}
+        S=null;keep();show();return x;
+      });
+    }
+    return x;
+  });
+}
+function el(tag,txt,cls){var e=document.createElement(tag);if(txt!==undefined){e.textContent=txt;}if(cls){e.className=cls;}return e;}
+function linkFor(h){return location.origin+location.pathname+'?u='+encodeURIComponent(h);}
+
+function show(){
+  g('view').hidden=!who;
+  g('auth').hidden=!!who||!!S;
+  g('editor').hidden=!!who||!S;
+  if(who){loadView();}else if(S){loadMine();}
+}
+
+/* ---------- public page ---------- */
+function loadView(){
+  var v=g('view');v.textContent='';
+  call('GET','/rest/v1/profiles?handle=eq.'+encodeURIComponent(who)+'&select=full_name,headline,about,skills,email,phone,website,handle').then(function(x){
+    var p=x.ok&&x.j&&x.j[0];
+    if(!p){
+      var c=el('div',undefined,'card');c.appendChild(el('h1','CV not found'));
+      c.appendChild(el('p','This link does not exist or the CV is private.','sub'));
+      var a=el('a','Create your own Smart CV');a.href='card.html';c.appendChild(a);v.appendChild(c);return;
+    }
+    document.title=p.full_name+' · Smart CV';
+    var c=el('div',undefined,'card');
+    var ini=p.full_name.split(/\s+/).slice(0,2).map(function(w){return w.charAt(0).toUpperCase();}).join('');
+    c.appendChild(el('div',ini,'avatar'));
+    c.appendChild(el('h1',p.full_name));
+    if(p.headline){c.appendChild(el('p',p.headline,'sub'));}
+    v.appendChild(c);
+    if(p.about){var a=el('div',undefined,'card');a.appendChild(el('h2','About'));var ap=el('p',p.about);ap.style.whiteSpace='pre-wrap';a.appendChild(ap);v.appendChild(a);}
+    if(p.skills){
+      var s=el('div',undefined,'card');s.appendChild(el('h2','Skills'));var ch=el('div',undefined,'chips');
+      p.skills.split(',').forEach(function(t){t=t.trim();if(t){ch.appendChild(el('span',t));}});
+      s.appendChild(ch);v.appendChild(s);
+    }
+    var ct=el('div',undefined,'card contact');ct.appendChild(el('h2','Contact'));var n=0;
+    if(p.email&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)){var ae=el('a',p.email);ae.href='mailto:'+p.email;ct.appendChild(ae);n++;}
+    if(p.phone){var ph=p.phone.replace(/[^0-9+]/g,'');if(ph){var ap2=el('a',p.phone);ap2.href='tel:'+ph;ct.appendChild(ap2);n++;}}
+    if(p.website&&/^https?:\/\//i.test(p.website)){var aw=el('a',p.website);aw.href=p.website;aw.rel='noopener noreferrer';aw.target='_blank';ct.appendChild(aw);n++;}
+    if(n){v.appendChild(ct);}
+    var act=el('div',undefined,'row noprint');
+    var pb=el('button','Print or save as PDF');pb.type='button';pb.className='alt';pb.addEventListener('click',function(){window.print();});act.appendChild(pb);
+    var nb=el('button','Create your own Smart CV');nb.type='button';nb.addEventListener('click',function(){location.href='card.html';});act.appendChild(nb);
+    v.appendChild(act);
+    try{var k='scv_seen_'+who;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');call('POST','/rest/v1/rpc/bump_view',{h:who});}}catch(e){}
+  }).catch(function(){say('Could not reach the server.','err');});
+}
+
+/* ---------- sign in / sign up ---------- */
+function setS(j){S={access:j.access_token,refresh:j.refresh_token,uid:j.user&&j.user.id,email:j.user&&j.user.email};keep();}
+g('si').addEventListener('click',function(){
+  say('Signing in...');
+  fetch(U+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'Content-Type':'application/json',apikey:K},body:JSON.stringify({email:g('em').value.trim(),password:g('pw').value})})
+  .then(function(r){return r.json();}).then(function(j){
+    if(!j.access_token){say('Wrong email or password.','err');return;}
+    setS(j);g('pw').value='';say('');show();
+  }).catch(function(){say('Could not reach the server.','err');});
+});
+g('su').addEventListener('click',function(){
+  var em=g('em').value.trim(),pw=g('pw').value;
+  if(!em||pw.length<8){say('Enter your email and a password of 8 or more characters.','err');return;}
+  say('Creating account...');
+  fetch(U+'/auth/v1/signup',{method:'POST',headers:{'Content-Type':'application/json',apikey:K},body:JSON.stringify({email:em,password:pw})})
+  .then(function(r){return r.json();}).then(function(j){
+    if(j.access_token){setS(j);g('pw').value='';say('Welcome! Fill in your CV below.','ok');show();return;}
+    if(j.id||j.user){say('Account created. Check your email to confirm it, then sign in.','ok');return;}
+    say(j.msg||j.error_description||j.message||'Could not create the account.','err');
+  }).catch(function(){say('Could not reach the server.','err');});
+});
+g('out').addEventListener('click',function(){S=null;keep();mine='';say('Signed out.');show();});
+
+/* ---------- editor ---------- */
+function updateLink(){
+  var box=g('lnk');
+  if(mine){box.textContent=linkFor(mine);}else{box.textContent='Save your CV to get your link.';}
+}
+function loadMine(){
+  g('who').textContent='Signed in as '+(S.email||'');
+  call('GET','/rest/v1/profiles?user_id=eq.'+S.uid+'&select=*').then(function(x){
+    var p=x.ok&&x.j&&x.j[0];
+    if(p){
+      mine=p.handle;g('f_handle').value=p.handle;g('f_name').value=p.full_name||'';g('f_head').value=p.headline||'';
+      g('f_about').value=p.about||'';g('f_skills').value=p.skills||'';g('f_email').value=p.email||'';
+      g('f_phone').value=p.phone||'';g('f_web').value=p.website||'';g('f_pub').checked=!!p.is_public;
+      g('vw').textContent='Views: '+(p.views||0);
+    }
+    updateLink();
+  }).catch(function(){say('Could not load your CV.','err');});
+}
+g('save').addEventListener('click',function(){
+  var h=g('f_handle').value.trim().toLowerCase(),nm=g('f_name').value.trim();
+  if(!/^[a-z0-9][a-z0-9-]{2,29}$/.test(h)){say('Link name: 3 to 30 letters, numbers or dashes.','err');return;}
+  if(!nm){say('Enter your full name.','err');return;}
+  var web=g('f_web').value.trim();
+  if(web&&!/^https?:\/\//i.test(web)){web='https://'+web;}
+  var body={user_id:S.uid,handle:h,full_name:nm,headline:g('f_head').value.trim(),about:g('f_about').value.trim(),
+    skills:g('f_skills').value.trim(),email:g('f_email').value.trim(),phone:g('f_phone').value.trim(),website:web,
+    is_public:g('f_pub').checked,updated_at:new Date().toISOString()};
+  say('Saving...');
+  call('POST','/rest/v1/profiles?on_conflict=user_id',body,{Prefer:'resolution=merge-duplicates,return=minimal'}).then(function(x){
+    if(x.ok){mine=h;g('f_web').value=web;updateLink();say('Saved. Your link is ready to share.','ok');return;}
+    if(x.status===409){say('That link name is taken. Try another one.','err');return;}
+    say((x.j&&x.j.message)||'Could not save.','err');
+  }).catch(function(){say('Could not reach the server.','err');});
+});
+g('cp').addEventListener('click',function(){
+  if(!mine){say('Save your CV first.','err');return;}
+  if(navigator.clipboard){navigator.clipboard.writeText(linkFor(mine)).then(function(){say('Link copied.','ok');});}
+});
+g('wa').addEventListener('click',function(){
+  if(!mine){say('Save your CV first.','err');return;}
+  window.open('https://wa.me/?text='+encodeURIComponent('My CV: '+linkFor(mine)),'_blank');
+});
+g('tg').addEventListener('click',function(){
+  if(!mine){say('Save your CV first.','err');return;}
+  window.open('https://t.me/share/url?url='+encodeURIComponent(linkFor(mine))+'&text='+encodeURIComponent('My CV'),'_blank');
+});
+g('sh').addEventListener('click',function(){
+  if(!mine){say('Save your CV first.','err');return;}
+  if(navigator.share){navigator.share({title:'My Smart CV',url:linkFor(mine)}).catch(function(){});}
+  else if(navigator.clipboard){navigator.clipboard.writeText(linkFor(mine)).then(function(){say('Link copied.','ok');});}
+});
+g('prev').addEventListener('click',function(){
+  if(!mine){say('Save your CV first.','err');return;}
+  window.open(linkFor(mine),'_blank');
+});
+show();
+})();
+</script></body></html>
