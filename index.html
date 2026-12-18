@@ -154,7 +154,7 @@ body.editing .pill span:empty::before{content:"username";opacity:.6}
 <section id="leadership"><h2>Leadership and awards</h2><div class="grid"><article class="card"><h3 data-ed>Founder and President, Art Club</h3><p data-ed>Started the Art Club at New Generation University College and built a creative community on campus.</p><p class=stack data-ed>Recommendation letter, 29 May 2025</p></article><article class="card"><h3 data-ed>Student Union fundraising team</h3><p data-ed>Raised funds and sold tickets for Diversity Day.</p><p class=stack data-ed>Certificates: 4 July 2022 and 17 October 2023</p></article><article class="card"><h3 data-ed>Jazz pianist</h3><p data-ed>Performs at jazz events and holds a Level IV national qualification in music instrument playing.</p><p class=stack data-ed>Certified 3 July 2021</p></article><article class="card"><h3 data-ed>CODEWAR coding competition</h3><p data-ed>Took part for the Computer Science and MIS department.</p><p class=stack data-ed>12 March 2022</p></article><article class="card"><h3 data-ed>Performance Excellence in Extra-Curricular Activities</h3><p data-ed>Awarded at the 20th round graduation ceremony.</p><p class=stack data-ed>6 August 2023</p></article><article class="card"><h3 data-ed>Trading tournament participation</h3><p data-ed>Certificate of participation from Cryptomania.</p><p class=stack data-ed>23 July 2024</p></article></div></section>
 <section id="skills"><h2>Skills</h2><div class="skills"><div><h3 data-ed>Software engineering</h3><p><span class=tag data-ed>Back-end development</span><span class=tag data-ed>Android development</span><span class=tag data-ed>Web and internet programming</span><span class=tag data-ed>Object-oriented programming</span><span class=tag data-ed>Data structures and algorithms</span><span class=tag data-ed>Software engineering and testing</span><span class="tag" data-ed></span><span class="tag" data-ed></span></p></div><div><h3 data-ed>Data and systems</h3><p><span class=tag data-ed>Database design</span><span class=tag data-ed>Advanced database systems</span><span class=tag data-ed>Operating systems</span><span class=tag data-ed>Network and system administration</span><span class=tag data-ed>Computer architecture</span><span class=tag data-ed>Mobile and wireless computing</span><span class="tag" data-ed></span><span class="tag" data-ed></span></p></div><div><h3 data-ed>Product and leadership</h3><p><span class=tag data-ed>Product founding</span><span class=tag data-ed>Team leadership</span><span class=tag data-ed>Event and fundraising coordination</span><span class=tag data-ed>Technical report writing</span><span class=tag data-ed>Human–computer interaction</span><span class="tag" data-ed></span><span class="tag" data-ed></span></p></div><div><h3 data-ed>Languages</h3><p><span class=tag data-ed>Amharic (first language)</span><span class=tag data-ed>English (C1, advanced)</span><span class="tag" data-ed></span><span class="tag" data-ed></span></p></div><div><h3 data-ed>Personal strengths</h3><p><span class=tag data-ed>Problem solving</span><span class=tag data-ed>Team collaboration</span><span class=tag data-ed>Time management</span><span class=tag data-ed>Planning</span><span class=tag data-ed>Quick learner</span><span class=tag data-ed>Jazz piano</span><span class="tag" data-ed></span><span class="tag" data-ed></span></p></div></div></section>
 <section id="documents"><h2>Documents</h2><p class="sub">Certificates, transcripts and letters are kept private. The owner can open them after signing in. Others can request access.</p>
-<div class="adddoc"><label class="btn" id="addLabel" tabindex="0" role="button">Attach a document<input type="file" id="afile" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx" hidden></label><small id="amsg" aria-live="polite">PDF, Word or image files, up to 10 MB each. They stay on this page until you reload it.</small></div>
+<div class="adddoc"><label class="btn" id="addLabel" tabindex="0" role="button">Attach a document<input type="file" id="afile" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx" hidden></label><small id="amsg" aria-live="polite">PDF, Word or image files, up to 10 MB each. Sign in under My files first. Saved files stay until you delete them.</small></div>
 <div class="adddoc" id="coBox"><input id="co-code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="6-digit code" autocomplete="off" style="width:11em;max-width:100%;box-sizing:border-box;font-size:20px;letter-spacing:4px;text-align:center;padding:10px"><button class="btn" type="button" id="co-go">Open documents</button><small id="co-msg" aria-live="polite"></small></div>
 <details class="ddrop"><summary>Documents (<span id="dcount">0</span>) (tap to open)</summary><ul class="docs" id="docs"></ul><div id="mf-wrap" hidden><h3 style="margin:16px 0 8px">My uploaded files</h3><ul id="mf-list" style="list-style:none;margin:0;padding:0;display:grid;gap:12px"></ul></div><div id="co-wrap" hidden><h3 style="margin:16px 0 8px">Shared with you</h3><ul class="docs" id="co-list"></ul></div></details>
 <div class="myfiles" id="myfiles"><h3>My files</h3>
@@ -553,5 +553,81 @@ if(go){go.addEventListener('click',function(){
 <script>(function(){var g=function(i){return document.getElementById(i);},d=document.querySelector("details.ddrop"),co=g("co-list"),w=g("co-wrap"),l=g("docs"),m=g("mf-list"),c=g("dcount");if(!d||!co||!w||!l||!m){return;}function u(){var n=co.children.length;w.hidden=!n;if(c){c.textContent=l.children.length+m.children.length+n;}}function o(){u();if(co.children.length){d.open=true;try{d.scrollIntoView({behavior:"smooth",block:"start"});}catch(e){}}}u();window.addEventListener("load",u);if(window.MutationObserver){new MutationObserver(o).observe(co,{childList:true});var x=new MutationObserver(u);x.observe(l,{childList:true});x.observe(m,{childList:true});}})();</script>
 <script id="unlock-move">(function(){var n=0;function mv(){var f=document.getElementById("sasi-foot");if(!f){return true;}var e=document.querySelectorAll("button,a");for(var i=0;i<e.length;i++){if(/unlock editing/i.test(e[i].textContent)){var b=e[i];if(f.contains(b)){return true;}var w=document.getElementById("unlock-slot");if(!w){w=document.createElement("div");w.id="unlock-slot";w.style.cssText="display:flex;justify-content:flex-end;margin:0 0 14px;text-align:left";f.insertBefore(w,f.firstChild);}w.appendChild(b);return true;}}return false;}if(mv()){return;}var t=setInterval(function(){if(mv()||++n>20){clearInterval(t);}},500);window.addEventListener("load",mv);})();</script>
 <script id="lock-attached">(function(){var l=document.getElementById("docs");if(!l){return;}function fix(){var it=l.querySelectorAll("li.doc");for(var i=0;i<it.length;i++){var li=it[i],t=li.querySelector("img.dthumb"),s=li.querySelector(".dsub");if(t&&s&&/^Added by you/.test(s.textContent)){var d=document.createElement("div");d.className="dext";d.textContent="LOCK";li.replaceChild(d,t);}}}fix();if(window.MutationObserver){new MutationObserver(fix).observe(l,{childList:true});}window.addEventListener("load",fix);})();</script>
+<script id="save-attach">
+(function(){
+var SBU='https://qypbgwpmsbzmlgoqjmka.supabase.co',SBK='sb_publishable_7t9NTnuiv3yLpzkwghAFxw_wjoq4cS5',B='user-docs';
+function g(i){return document.getElementById(i);}
+var old=g('afile'),ul=g('mf-list'),am=g('amsg'),lab=g('addLabel');
+if(!old||!ul||!lab){return;}
+var inp=old.cloneNode(true);old.parentNode.replaceChild(inp,old);
+var MIME={pdf:'application/pdf',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'};
+function auth(){var t='',u='';try{t=sessionStorage.getItem('cv4-utok')||'';u=sessionStorage.getItem('cv4-uid')||'';}catch(e){}return {t:t,u:u};}
+function note(t){if(am){am.textContent=t;}}
+function hd(a,x){var h={apikey:SBK,Authorization:'Bearer '+(a.t||SBK)};for(var k in x){h[k]=x[k];}return h;}
+function mk(tag,cls,txt){var e=document.createElement(tag);if(cls){e.className=cls;}if(txt!==undefined){e.textContent=txt;}return e;}
+var mo=null,tm=null;
+function build(a,rows){
+  ul.textContent='';
+  rows.filter(function(x){return x.name&&x.name!=='.emptyFolderPlaceholder';}).forEach(function(x){
+    var li=mk('li','doc'),m=mk('div','dmeta');
+    var kb=Math.max(1,Math.round(((x.metadata&&x.metadata.size)||0)/1024));
+    m.appendChild(mk('div','dnm',x.name.replace(/^\d+-/,'')));
+    m.appendChild(mk('div','dsub','Saved \u00b7 '+kb+' KB'));
+    li.appendChild(mk('div','dext','LOCK'));li.appendChild(m);
+    var v=mk('button','btn','View');v.type='button';
+    v.addEventListener('click',function(){view(a,x.name);});
+    var d=mk('button','btn alt','Delete');d.type='button';
+    d.addEventListener('click',function(){del(x.name);});
+    li.appendChild(v);li.appendChild(d);ul.appendChild(li);
+  });
+  if(mo){mo.takeRecords();}
+}
+function refresh(){
+  var a=auth();if(!a.t||!a.u){return;}
+  fetch(SBU+'/storage/v1/object/list/'+B,{method:'POST',headers:hd(a,{'Content-Type':'application/json'}),body:JSON.stringify({prefix:a.u+'/',limit:1000,sortBy:{column:'created_at',order:'desc'}})})
+  .then(function(r){if(!r.ok){throw 1;}return r.json();})
+  .then(function(rows){build(a,rows);}).catch(function(){});
+}
+function view(a,n){
+  var w=window.open('','_blank');
+  fetch(SBU+'/storage/v1/object/authenticated/'+B+'/'+a.u+'/'+n,{headers:hd(a,{})})
+  .then(function(r){if(!r.ok){throw r.status;}return r.blob();})
+  .then(function(b){var u=URL.createObjectURL(b);if(w){w.location=u;}else{location.href=u;}})
+  .catch(function(e){if(w){w.close();}note('Could not open the file'+(e?' (error '+e+')':'')+'.');});
+}
+function del(n){
+  var a=auth();if(!a.t||!a.u){note('Sign in again.');return;}
+  if(!window.confirm('Delete this file for good?')){return;}
+  fetch(SBU+'/storage/v1/object/'+B+'/'+a.u+'/'+n,{method:'DELETE',headers:hd(a,{})})
+  .then(function(r){if(!r.ok){throw r.status;}note('Deleted.');refresh();})
+  .catch(function(e){note('Could not delete (error '+e+').');});
+}
+function up(a,f,done){
+  var i=f.name.lastIndexOf('.'),x=i<0?'':f.name.slice(i+1).toLowerCase();
+  if(!MIME[x]){done(f.name+' (type not supported)');return;}
+  if(f.size>10*1048576){done(f.name+' (over 10 MB)');return;}
+  var n=Date.now()+'-'+f.name.replace(/[^A-Za-z0-9._-]/g,'_');
+  fetch(SBU+'/storage/v1/object/'+B+'/'+a.u+'/'+n,{method:'POST',headers:hd(a,{'Content-Type':MIME[x]}),body:f})
+  .then(function(r){done(r.ok?'':f.name+' (error '+r.status+')');})
+  .catch(function(){done(f.name+' (no connection)');});
+}
+inp.addEventListener('change',function(){
+  var a=auth(),fs=[].slice.call(inp.files),k=0,bad=[];
+  inp.value='';
+  if(!fs.length){return;}
+  if(!a.t||!a.u){note('Sign in under My files first. Attached files are saved to your account.');return;}
+  note('Saving...');
+  (function nx(){
+    if(k>=fs.length){note(bad.length?'Not saved: '+bad.join(', '):'Saved. Your files stay until you delete them.');refresh();return;}
+    up(a,fs[k++],function(e){if(e){bad.push(e);}nx();});
+  })();
+});
+lab.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click();}});
+if(window.MutationObserver){
+  mo=new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(refresh,50);});
+  mo.observe(ul,{childList:true});
+}
+})();
+</script>
 </body>
 </html>
