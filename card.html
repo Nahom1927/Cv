@@ -204,7 +204,7 @@ g('save').addEventListener('click',function(){
     is_public:g('f_pub').checked,updated_at:new Date().toISOString()};
   say('Saving...');
   call('POST','/rest/v1/profiles?on_conflict=user_id',body,{Prefer:'resolution=merge-duplicates,return=minimal'}).then(function(x){
-    if(x.ok){mine=h;g('f_web').value=web;updateLink();say('Saved. Your link is ready to share.','ok');return;}
+    if(x.ok){mine=h;g('f_web').value=web;updateLink();say('Saved. Your link: '+linkFor(h),'ok');return;}
     if(x.status===409){say('That link name is taken. Try another one.','err');return;}
     say((x.j&&x.j.message)||'Could not save.','err');
   }).catch(function(){say('Could not reach the server.','err');});
