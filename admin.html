@@ -31,12 +31,11 @@ table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:8px 4px;
   <p>Confirm that 200 birr arrived and copy the transaction number from the receipt.</p>
   <h2>2. Verify and create the code</h2>
   <input id="txn" placeholder="Telebirr transaction number">
-  <input id="payer" placeholder="Customer name or phone (optional)">
+  <input id="payer" hidden>
   <button id="ver" type="button">Verify payment and create code</button>
   <div id="result" hidden>
     <div class="code" id="codeBox"></div>
     <button class="alt" id="copy" type="button">Copy code</button>
-    <button class="alt" id="send" type="button">Send by SMS</button>
   </div>
   </div><!--newbox-->
   <div id="incoming">
@@ -86,14 +85,11 @@ g('ver').addEventListener('click',function(){
   .then(function(x){
     if(!x.ok){say((x.j&&x.j.message)||'Could not verify.','err');return;}
     lastCode=x.j;g('codeBox').textContent=lastCode;g('result').hidden=false;g('newbox').hidden=false;
-    g('txn').value='';g('payer').value='';say('Payment recorded. Send this code to the customer.','ok');load();
+    g('txn').value='';g('payer').value='';say('Payment verified. The customer's page shows the code automatically.','ok');load();
   }).catch(function(){say('Could not reach the server.','err');});
 });
 g('copy').addEventListener('click',function(){
   if(navigator.clipboard){navigator.clipboard.writeText(lastCode).then(function(){say('Copied.','ok');});}
-});
-g('send').addEventListener('click',function(){
-  location.href='sms:?body='+encodeURIComponent('Thank you! Your access code is: '+lastCode);
 });
 var seen=null,ac=null;
 document.addEventListener('click',function(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended'){ac.resume();}}catch(e){}},{once:true});
