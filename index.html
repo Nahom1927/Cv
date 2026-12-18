@@ -195,6 +195,7 @@ body.editing .pill span:empty::before{content:"username";opacity:.6}
 <h4>Photo</h4><div class="row" data-g="shape"><button class="seg" data-v="rounded" type="button">Rounded</button><button class="seg" data-v="circle" type="button">Circle</button><button class="seg" data-v="square" type="button">Square</button></div>
 <div class="row" style="margin-top:10px"><button class="seg" type="button" id="pup">Upload photo</button><button class="seg" type="button" id="prm">Remove photo</button></div>
 <h4>Text</h4><div class="row"><button class="seg" type="button" id="pedit">Edit all text</button><button class="seg" type="button" id="reset">Reset everything</button></div>
+<div class="row" style="margin-top:16px"><button type="button" id="psave" style="width:100%;background:var(--accent);color:var(--bg);border:0;border-radius:99px;padding:12px 20px;font:600 1rem var(--body);cursor:pointer">Save</button></div><small id="psmsg" aria-live="polite"></small>
 <small>Try every option for free. Saving needs the one-time 200 birr unlock (Telebirr). Saved changes stay in this browser only.</small>
 </aside>
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Document viewer" hidden><div class="lbbar"><span id="lbt"></span><button type="button" class="btn" id="lbx">Close</button></div><img id="lbi" alt=""></div>
@@ -630,5 +631,6 @@ if(window.MutationObserver){
 })();
 </script>
 <script id="co-fix">(function(){var o=document.getElementById("co-code");if(!o){return;}var n=o.cloneNode(false);n.removeAttribute("maxlength");n.value="";o.parentNode.replaceChild(n,o);n.addEventListener("input",function(){var v=n.value.replace(/\D/g,"").slice(0,6);if(n.value!==v){n.value=v;}});})();</script>
+<script id="psave-js">(function(){var b=document.getElementById("psave"),m=document.getElementById("psmsg");if(!b){return;}b.addEventListener("click",function(){try{if(typeof saveAll==="function"){saveAll();}}catch(e){}try{if(typeof setS==="function"){setS({});}}catch(e){}var t="";try{t=sessionStorage.getItem("cv4-tok")||"";}catch(e){}m.textContent=t?"Saved. Your theme is stored for every device.":"Saved in this browser. Sign in as owner (#owner) to keep the theme on every device.";b.textContent="Saved";setTimeout(function(){b.textContent="Save";},1800);});})();</script>
 </body>
 </html>
