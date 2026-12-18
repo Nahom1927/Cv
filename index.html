@@ -293,9 +293,9 @@ function item(title,sub,src,ext,rm){
 }
 var TOK=null;try{TOK=sessionStorage.getItem('cv4-tok');}catch(e){}
 function openPrivate(d,b){
-  if(!TOK){msg.textContent='This document is private. Sign in as the owner, or tap Request access.';$('ownerbox').hidden=false;return;}
+  if(!TOK&&!window.__coTok){msg.textContent='This document is private. Enter a company code to open it.';return;}
   msg.textContent='Opening...';
-  fetch(SBU+'/storage/v1/object/authenticated/docs/'+d.f,{headers:{'apikey':SBK,'Authorization':'Bearer '+TOK}})
+  fetch(SBU+'/storage/v1/object/authenticated/docs/'+d.f,{headers:TOK?{'apikey':SBK,'Authorization':'Bearer '+TOK}:{'apikey':SBK,'Authorization':'Bearer '+SBK,'x-company-token':window.__coTok}})
   .then(function(r){if(!r.ok){throw r.status;}return r.blob();})
   .then(function(bl){msg.textContent=HM;view(URL.createObjectURL(bl),d.t,b);})
   .catch(function(){TOK=null;try{sessionStorage.removeItem('cv4-tok');}catch(e){}msg.textContent='Session expired or not allowed. Sign in again.';$('ownerbox').hidden=false;});
@@ -538,10 +538,10 @@ if(go){go.addEventListener('click',function(){
   rpc('redeem_company_code',{p_code:c}).then(function(r){
     if(!r.ok){msg.textContent=(r.j&&r.j.message)||'Error.';return;}
     if(r.j.error){msg.textContent='Wrong or expired code.';return;}
-    tok=r.j.token;q('co-code').value='';
+    tok=r.j.token;window.__coTok=tok;q('co-code').value='';
     var end=new Date(r.j.expires_at);
     msg.textContent='Access open until '+end.toLocaleTimeString()+'.';
-    setTimeout(function(){tok='';list.textContent='';msg.textContent='Access ended.';},Math.max(1000,end.getTime()-Date.now()));
+    setTimeout(function(){tok='';window.__coTok='';list.textContent='';msg.textContent='Access ended.';},Math.max(1000,end.getTime()-Date.now()));
     return rpc('company_list',{p_token:tok}).then(function(l){
       if(l.ok&&l.j.length!==undefined){show(l.j);}else{msg.textContent=(l.j&&l.j.message)||'Could not load files.';}
     });
