@@ -3,152 +3,114 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Admin sign in</title>
+<title>Admin</title>
 <style>
-:root{--bg:#f6f5f2;--card:#fff;--ink:#1c1b19;--mute:#6b6963;--line:#dedbd3;--ok:#1f6b3a;--bad:#a32d2d;--btn:#1c1b19;--btnink:#fff}
-@media (prefers-color-scheme:dark){:root{--bg:#161614;--card:#1f1f1c;--ink:#eeece6;--mute:#9a978f;--line:#33322d;--ok:#6cc58b;--bad:#f09595;--btn:#eeece6;--btnink:#161614}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,'Times New Roman',serif;padding:24px 16px}
-.wrap{max-width:420px;margin:8vh auto 0}
-.wide{max-width:900px}
-h1{font-size:24px;font-weight:600;margin:0 0 4px}
-p.sub{color:var(--mute);margin:0 0 20px;font-size:15px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px}
-label{display:block;font:13px/1.4 -apple-system,Helvetica,Arial,sans-serif;color:var(--mute);margin:14px 0 4px}
-input{width:100%;font:16px -apple-system,Helvetica,Arial,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
-input:focus,button:focus{outline:2px solid #378ADD;outline-offset:1px}
-button{font:15px -apple-system,Helvetica,Arial,sans-serif;padding:10px 16px;border:0;border-radius:4px;background:var(--btn);color:var(--btnink);cursor:pointer;margin-top:18px}
-button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);margin:0 0 0 8px}
-#msg{font:14px/1.4 -apple-system,Helvetica,Arial,sans-serif;margin-top:14px;min-height:20px}
-.bad{color:var(--bad)}.ok{color:var(--ok)}
-.bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:16px}
-.bar button{margin:0}
-.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--card)}
-table{border-collapse:collapse;width:100%;font:13px/1.4 -apple-system,Helvetica,Arial,sans-serif}
-th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
-th{color:var(--mute);font-weight:500}
+  body{font-family:-apple-system,Helvetica,Arial,sans-serif;background:#f4f5f7;margin:0;padding:24px;color:#1a1a1a}
+  .box{max-width:380px;margin:60px auto;background:#fff;padding:24px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+  h1{font-size:20px;margin:0 0 16px}
+  input,button{width:100%;box-sizing:border-box;padding:10px;margin-bottom:10px;font-size:15px;border-radius:6px;border:1px solid #ccc}
+  button{background:#1a1a1a;color:#fff;border:0;cursor:pointer}
+  #msg{color:#b00020;font-size:14px;min-height:18px}
+  #panel{display:none;max-width:1000px;margin:0 auto}
+  table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}
+  th,td{border:1px solid #ddd;padding:8px;text-align:left;word-break:break-word}
+  th{background:#eee}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .top button{width:auto;padding:8px 14px;margin:0}
 </style>
 </head>
 <body>
-
-<div class="wrap" id="loginView">
-  <h1>Admin sign in</h1>
-  <p class="sub">Owner access only.</p>
-  <div class="card">
-    <label for="em">Email</label>
-    <input id="em" type="email" autocomplete="username" value="yheys898184@gmail.com">
-    <label for="pw">Password</label>
-    <input id="pw" type="password" autocomplete="current-password">
-    <button id="go" type="button">Sign in</button>
-    <div id="msg" role="status"></div>
-  </div>
+<div class="box" id="login">
+  <h1>Admin login</h1>
+  <input id="email" type="email" placeholder="Email" autocomplete="username">
+  <input id="pass" type="password" placeholder="Password" autocomplete="current-password">
+  <button id="go">Sign in</button>
+  <div id="msg"></div>
 </div>
 
-<div class="wrap wide" id="panelView" style="display:none">
-  <div class="bar">
-    <div><h1>Admin</h1><p class="sub" id="who" style="margin:0"></p></div>
-    <div><button id="refresh" type="button">Refresh</button><button id="out" type="button" class="ghost">Sign out</button></div>
-  </div>
-  <div id="data"></div>
+<div id="panel">
+  <div class="top"><h1>Payments</h1><button id="out">Sign out</button></div>
+  <div id="status"></div>
+  <div id="tbl"></div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-(function(){
-var SB_URL='https://qypbgwpmsbzmlgoqjmka.supabase.co';
-var SB_KEY='sb_publishable_7t9NTnuiv3yLpzkwghAFxw_wjoq4cS5';
-var ADMIN_EMAIL='yheys898184@gmail.com';
-var TABLE='payments';
+var ADMIN_EMAIL = 'yheys898184@gmail.com';
+var SB_URL='https://qypbgwpmsbzmlgoqjmka.supabase.co', SB_KEY='sb_publishable_7t9NTnuiv3yLpzkwghAFxw_wjoq4cS5';
+var sb=null, initErr='';
+try{
+  if(SB_URL.indexOf('__')===0 || SB_KEY.indexOf('__')===0){ initErr='Keys are not filled in. Run the Terminal command again.'; }
+  else if(!window.supabase){ initErr='Could not load the login library. Try Chrome or Firefox, turn off ad blockers, or check your internet.'; }
+  else { sb = window.supabase.createClient(SB_URL, SB_KEY); }
+}catch(e){ initErr='Setup error: '+e.message; }
 
-function g(id){return document.getElementById(id);}
-function say(t,cls){var m=g('msg');m.textContent=t;m.className=cls||'';}
+function $(id){ return document.getElementById(id); }
+function say(t){ $('msg').textContent = t || ''; }
 
-if(SB_URL.indexOf('__')===0||SB_KEY.indexOf('__')===0){
-  say('Setup not finished: the Supabase keys are missing from this file.','bad');
-  g('go').disabled=true;
-  return;
+function show(on){
+  $('login').style.display = on ? 'none' : 'block';
+  $('panel').style.display = on ? 'block' : 'none';
 }
-var sb=window.supabase.createClient(SB_URL,SB_KEY);
 
-function showPanel(user){
-  g('loginView').style.display='none';
-  g('panelView').style.display='block';
-  g('who').textContent='Signed in as '+user.email;
-  load();
-}
-function showLogin(){
-  g('panelView').style.display='none';
-  g('loginView').style.display='block';
-}
-function esc(v){
-  if(v===null||v===undefined){return '';}
-  if(typeof v==='object'){v=JSON.stringify(v);}
-  return String(v);
-}
-function load(){
-  var box=g('data');
-  box.textContent='Loading...';
-  sb.from(TABLE).select('*').limit(100).then(function(r){
-    box.textContent='';
-    if(r.error){
-      var p=document.createElement('p');
-      p.className='bad';
-      p.textContent='Could not read '+TABLE+': '+r.error.message;
-      box.appendChild(p);
-      return;
-    }
-    var rows=r.data||[];
-    if(!rows.length){
-      var e=document.createElement('p');
-      e.className='sub';
-      e.textContent='No rows in '+TABLE+' yet.';
-      box.appendChild(e);
-      return;
-    }
-    var keys=Object.keys(rows[0]);
-    var wrap=document.createElement('div');wrap.className='scroll';
-    var t=document.createElement('table');
-    var hr=t.insertRow();
-    keys.forEach(function(k){var th=document.createElement('th');th.textContent=k;hr.appendChild(th);});
-    rows.forEach(function(row){
-      var tr=t.insertRow();
-      keys.forEach(function(k){var td=tr.insertCell();td.textContent=esc(row[k]);td.title=esc(row[k]);});
+function render(rows){
+  var box = $('tbl');
+  box.textContent = '';
+  if(!rows.length){ box.textContent = 'No payments yet.'; return; }
+  var keys = Object.keys(rows[0]);
+  var t = document.createElement('table');
+  var h = document.createElement('tr');
+  keys.forEach(function(k){ var th = document.createElement('th'); th.textContent = k; h.appendChild(th); });
+  t.appendChild(h);
+  rows.forEach(function(r){
+    var tr = document.createElement('tr');
+    keys.forEach(function(k){
+      var td = document.createElement('td');
+      var v = r[k];
+      td.textContent = (v === null || v === undefined) ? '' : (typeof v === 'object' ? JSON.stringify(v) : String(v));
+      tr.appendChild(td);
     });
-    wrap.appendChild(t);box.appendChild(wrap);
+    t.appendChild(tr);
+  });
+  box.appendChild(t);
+}
+
+function loadPayments(){
+  $('status').textContent = 'Loading...';
+  sb.from('payments').select('*').then(function(res){
+    if(res.error){
+      $('status').textContent = 'Could not read payments: ' + res.error.message;
+      return;
+    }
+    $('status').textContent = res.data.length + ' record(s)';
+    render(res.data);
   });
 }
-function check(user){
-  if(!user){showLogin();return;}
-  if((user.email||'').toLowerCase()!==ADMIN_EMAIL){
-    sb.auth.signOut().then(function(){
-      showLogin();
-      say('This account is not the admin. Use '+ADMIN_EMAIL+'.','bad');
-    });
+
+function check(session){
+  if(!session){ show(false); return; }
+  var mail = (session.user.email || '').toLowerCase();
+  if(mail !== ADMIN_EMAIL){
+    sb.auth.signOut().then(function(){ show(false); say('This account is not allowed here.'); });
     return;
   }
-  showPanel(user);
+  show(true);
+  loadPayments();
 }
 
-g('go').addEventListener('click',function(){
-  var em=g('em').value.replace(/^\s+|\s+$/g,'');
-  var pw=g('pw').value;
-  if(!em||!pw){say('Enter your email and password.','bad');return;}
+$('go').onclick = function(){
+  if(!sb){ say(initErr); return; }
   say('Signing in...');
-  sb.auth.signInWithPassword({email:em,password:pw}).then(function(r){
-    if(r.error){say(r.error.message,'bad');return;}
-    say('');
-    check(r.data.user);
-  });
-});
-g('pw').addEventListener('keydown',function(e){if(e.key==='Enter'||e.keyCode===13){g('go').click();}});
-g('refresh').addEventListener('click',load);
-g('out').addEventListener('click',function(){sb.auth.signOut().then(function(){g('pw').value='';showLogin();say('Signed out.','ok');});});
+  sb.auth.signInWithPassword({ email: $('email').value.trim(), password: $('pass').value })
+    .then(function(res){
+      if(res.error){ say(res.error.message); return; }
+      say('');
+      check(res.data.session);
+    });
+};
+$('out').onclick = function(){ if(!sb){return;} sb.auth.signOut().then(function(){ show(false); }); };
 
-sb.auth.getSession().then(function(r){
-  var s=r.data&&r.data.session;
-  check(s?s.user:null);
-});
-})();
+if(sb){ sb.auth.getSession().then(function(r){ check(r.data.session); }); } else { say(initErr); }
 </script>
 </body>
 </html>
