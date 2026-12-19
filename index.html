@@ -732,5 +732,41 @@ if(paid()&&pcode()){start();}
 </script>
 <div id="sasi-credit" class="noprint" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:18px 12px;font:600 .8rem system-ui,sans-serif;opacity:.75"><img src="sasi/sasi-mark.svg" alt="" width="26" height="26"><span>Built by SASI Developers</span></div>
 <script src="sasi/sasi-splash.js"></script>
+<script id="share-js">
+(function(){
+var U='https://qypbgwpmsbzmlgoqjmka.supabase.co',K='sb_publishable_7t9NTnuiv3yLpzkwghAFxw_wjoq4cS5';
+function g(i){return document.getElementById(i);}
+function paid(){try{return localStorage.getItem('cv4-paid')==='ok1';}catch(e){return false;}}
+function put(k,v){if(v===null||v===undefined){localStorage.removeItem(k);}else{localStorage.setItem(k,v);}}
+function rpc(fn,b){return fetch(U+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:K,Authorization:'Bearer '+K},body:JSON.stringify(b)}).then(function(r){return r.json().catch(function(){return null;});});}
+var q=(new URLSearchParams(location.search).get('s')||'').toLowerCase();
+if(q&&/^[a-z0-9]{6,32}$/.test(q)&&!paid()){
+ rpc('get_public',{p_id:q}).then(function(d){
+  if(!d||typeof d!=='object'||!d.t){return;}
+  var seen=0,sid='';try{seen=Number(localStorage.getItem('cv4-vt')||0);sid=localStorage.getItem('cv4-vid')||'';}catch(e){}
+  if(sid===q&&seen>=d.t){return;}
+  try{put('cv4-theme',d.theme);put('cv4-text',d.text);if('photo' in d){put('cv4-photo',d.photo);}
+   localStorage.setItem('cv4-vt',String(d.t));localStorage.setItem('cv4-vid',q);}catch(e){return;}
+  location.reload();
+ }).catch(function(){});
+}
+function addBtn(){var row=g('pc-row');if(!row||g('sh-go')){return;}
+ var b=document.createElement('button');b.type='button';b.id='sh-go';b.className='seg';b.textContent='Copy share link';b.style.marginTop='8px';
+ var m=document.createElement('small');m.id='sh-msg';m.setAttribute('aria-live','polite');m.style.display='block';
+ row.appendChild(b);row.appendChild(m);
+ b.addEventListener('click',function(){
+  var c='';try{c=localStorage.getItem('cv4-pcode')||'';}catch(e){}
+  if(!c){m.textContent='Turn on Online backup first: enter your access code above.';return;}
+  m.textContent='Saving...';
+  try{if(window.__pageSave){window.__pageSave();}}catch(e){}
+  setTimeout(function(){rpc('get_share',{p_code:c}).then(function(s){
+   if(typeof s!=='string'||!s){m.textContent='Nothing saved online yet. Change something, wait 5 seconds, then try again.';return;}
+   var link=location.origin+location.pathname+'?s='+s;
+   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(link).then(function(){m.textContent='Link copied: '+link;},function(){m.textContent='Copy this link: '+link;});}else{m.textContent='Copy this link: '+link;}
+  }).catch(function(){m.textContent='Could not reach the server.';});},2500);
+ });}
+addBtn();
+})();
+</script>
 </body>
 </html>
