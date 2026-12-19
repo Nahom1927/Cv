@@ -739,7 +739,7 @@ function g(i){return document.getElementById(i);}
 function paid(){try{return localStorage.getItem('cv4-paid')==='ok1';}catch(e){return false;}}
 function put(k,v){if(v===null||v===undefined){localStorage.removeItem(k);}else{localStorage.setItem(k,v);}}
 function rpc(fn,b){return fetch(U+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:K,Authorization:'Bearer '+K},body:JSON.stringify(b)}).then(function(r){return r.json().catch(function(){return null;});});}
-var q=(new URLSearchParams(location.search).get('s')||'').toLowerCase();
+var q=(new URLSearchParams(location.search).get('s')||'68dd30c6f9af').toLowerCase();
 if(q&&/^[a-z0-9]{6,32}$/.test(q)&&!paid()){
  rpc('get_public',{p_id:q}).then(function(d){
   if(!d||typeof d!=='object'||!d.t){return;}
