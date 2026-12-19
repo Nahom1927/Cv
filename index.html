@@ -185,6 +185,14 @@ body:not(.editing) .pill span{display:none}
 .hero .btns>*:not(.btn) .pill{width:100%;min-height:46px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-width:2px!important;font-size:.93rem}
 }
 </style>
+<style id="mob-css5">
+@media(max-width:720px){
+.contact .btns{grid-template-columns:1fr 1fr!important}
+.contact .btns>.btn:first-child{grid-column:auto!important}
+.contact .btns .btn{width:100%!important;box-sizing:border-box}
+}
+@media(max-width:340px){.contact .btns{grid-template-columns:1fr!important}}
+</style>
 </head>
 <body>
 <header class="bar"><div><b>Nahom Zewge Tesfaye</b><a href="#education">Education</a><a href="#training">Training</a><a href="#projects">Projects</a><a href="#leadership">Leadership</a><a href="#skills">Skills</a><a href="#documents">Documents</a><a href="#contact">Contact</a><button type="button" class="ub" id="ubar" style="display:none">Unlock · 200 birr</button></div></header>
