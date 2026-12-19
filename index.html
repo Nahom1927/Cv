@@ -193,6 +193,10 @@ body:not(.editing) .pill span{display:none}
 }
 @media(max-width:340px){.contact .btns{grid-template-columns:1fr!important}}
 </style>
+<style id="empty-css">
+body:not(.editing) [data-ed]:empty{display:none!important}
+body:not(.editing) :is(li,span,p,div):has(>[data-ed]:empty:only-child){display:none!important}
+</style>
 </head>
 <body>
 <header class="bar"><div><b>Nahom Zewge Tesfaye</b><a href="#education">Education</a><a href="#training">Training</a><a href="#projects">Projects</a><a href="#leadership">Leadership</a><a href="#skills">Skills</a><a href="#documents">Documents</a><a href="#contact">Contact</a><button type="button" class="ub" id="ubar" style="display:none">Unlock · 200 birr</button></div></header>
