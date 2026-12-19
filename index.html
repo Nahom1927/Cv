@@ -178,6 +178,13 @@ body:not(.editing) .pill span{display:none}
 .btns .btn[hidden]{display:none!important}
 }
 </style>
+<style id="mob-css4">
+@media(max-width:720px){
+.hero .btns>*:not(.btn){min-width:0;display:block}
+.hero .btns>*:not(.btn)[hidden]{display:none!important}
+.hero .btns>*:not(.btn) .pill{width:100%;min-height:46px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-width:2px!important;font-size:.93rem}
+}
+</style>
 </head>
 <body>
 <header class="bar"><div><b>Nahom Zewge Tesfaye</b><a href="#education">Education</a><a href="#training">Training</a><a href="#projects">Projects</a><a href="#leadership">Leadership</a><a href="#skills">Skills</a><a href="#documents">Documents</a><a href="#contact">Contact</a><button type="button" class="ub" id="ubar" style="display:none">Unlock · 200 birr</button></div></header>
@@ -819,5 +826,10 @@ function addBtn(){var row=g('pc-row');if(!row||g('sh-go')){return;}
 addBtn();
 })();
 </script>
+<script id="mob-js">(function(){var b=document.querySelector(".hero .btns");if(!b||!window.matchMedia){return;}
+var mq=matchMedia("(max-width:720px)"),items=[];
+[].forEach.call(document.querySelectorAll(".hero a.pill"),function(a){var w=a.parentNode;if(w===b||w.classList.contains("hero-in")){return;}var ph=document.createComment("p");w.parentNode.insertBefore(ph,w);items.push({w:w,ph:ph});});
+function place(){var anchor=b.querySelector(".btn.alt");items.forEach(function(o){if(mq.matches){b.insertBefore(o.w,anchor);}else if(o.ph.parentNode){o.ph.parentNode.insertBefore(o.w,o.ph.nextSibling);}});}
+if(mq.addEventListener){mq.addEventListener("change",place);}else if(mq.addListener){mq.addListener(place);}place();})();</script>
 </body>
 </html>
