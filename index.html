@@ -17,7 +17,7 @@ body:not(.editing) li.pe{display:none!important}</style>
 <meta name="claude:search" content="An editable one-page CV and résumé website for a software engineer and CEO of SASI Developers in Addis Ababa. It has a profile photo, education, training, projects, leadership, skills and a documents section. The owner can edit every text, swap the photo and pick a colour theme, one of eight font styles and a photo shape. Saving edits needs a one-time 200 birr Telebirr unlock, with a free preview of every feature. Also known as an online résumé or portfolio.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Hanken+Grotesk:wght@400;500;600&family=Poppins:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700;800&family=Lora:wght@400;500;600&family=Montserrat:wght@400;500;600;800&family=Space+Grotesk:wght@500;700&family=Merriweather:wght@400;700&display=swap">
 <style>
-:root{--p:#6d1a36;--a:#7a1f3d;--on-hero:#fff;--hero:var(--p);--accent:var(--a);
+:root{--p:#14335c;--a:#1f5fb0;--on-hero:#fff;--hero:var(--p);--accent:var(--a);
 --bg:#fff;--surface:color-mix(in srgb,var(--p) 6%,#fff);--ink:#1d1417;--muted:#665a5e;--rule:color-mix(in srgb,var(--p) 16%,#fff);
 --display:"Playfair Display",Georgia,"Times New Roman",serif;--body:"Playfair Display",Georgia,"Times New Roman",serif;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -299,7 +299,7 @@ try{PAID=localStorage.getItem(PAYK)==='ok1';}catch(e){}
 function LS(k,v){try{if(v===undefined){return localStorage.getItem(k);}if(k!==PAYK&&!PAID){return false;}if(v===null){localStorage.removeItem(k);}else{localStorage.setItem(k,v);}return true;}catch(e){return false;}}
 /* theme */
 var PRE=[['Burgundy','#6d1a36','#7a1f3d'],['Navy','#14335c','#1f5fb0'],['Emerald','#0f4d3c','#12805f'],['Slate','#26303b','#3b6ea5'],['Violet','#3f2a77','#6a4cc2'],['Amber','#7a3a0a','#b45309'],['Black','#111111','#444444']];
-var DEF={p:'#6d1a36',a:'#7a1f3d',mode:'auto',font:'modern',shape:'rounded'},S=Object.assign({},DEF);
+var DEF={p:'#14335c',a:'#1f5fb0',mode:'auto',font:'modern',shape:'rounded'},S=Object.assign({},DEF);
 try{Object.assign(S,JSON.parse(LS('cv4-theme')||'{}'));}catch(e){}
 var mq=matchMedia('(prefers-color-scheme: dark)');
 function lum(h){var n=parseInt(h.slice(1),16),c=[n>>16&255,n>>8&255,n&255].map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);});return .2126*c[0]+.7152*c[1]+.0722*c[2];}
@@ -970,5 +970,9 @@ p.setAttribute('href',h);}}
 fix();setTimeout(fix,300);window.addEventListener('load',fix);
 document.addEventListener('input',function(e){var t=e.target;if(t&&t.hasAttribute&&t.hasAttribute('data-ed')){fix();}},true);
 })();</script>
+<style id="pill-fit">
+.hero a.pill{flex-direction:column!important;gap:0!important;line-height:1.25}
+.hero a.pill b,.hero a.pill span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
 </body>
 </html>
