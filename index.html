@@ -238,7 +238,7 @@ main .btn[hidden],#documents .btn[hidden],.btn[hidden]{display:none!important}
 <li><a class="pill" data-base="https://www.instagram.com/" target="_blank" rel="noopener noreferrer"><b>Instagram</b><span data-ed data-add></span></a></li>
 <li><a class="pill" data-base="https://www.youtube.com/@" target="_blank" rel="noopener noreferrer"><b>YouTube</b><span data-ed data-add></span></a></li>
 <li><a class="pill" data-base="https://wa.me/" target="_blank" rel="noopener noreferrer"><b>WhatsApp</b><span data-ed data-add data-keep>251911898184</span></a></li></ul>
-<div class="btns"><a class="btn" href="#contact">Get in touch</a><button class="btn alt" type="button" id="edit">Edit details</button><button class="btn alt" type="button" id="cust">Customize</button><button class="btn alt" type="button" id="share">Share CV</button><button class="btn alt" type="button" id="uhero">Unlock editing · 200 birr</button></div>
+<div class="btns"><a class="btn" href="#contact">Get in touch</a><button class="btn alt" type="button" id="edit">Edit details</button><button class="btn alt" type="button" id="cust">Customize</button><button class="btn alt" type="button" id="uhero">Unlock editing · 200 birr</button></div>
 </div></div></section>
 <main>
 <section id="education"><h2>Education</h2><ul class="tl"><li><div class=when data-ed>Currently studying</div><h3 data-ed>MSc in International Business Management</h3><p class=org data-ed>Addis Ababa University (AAU)</p></li><li><div class=when data-ed>Graduated September 2026</div><h3 data-ed>Civil Engineering</h3><ul><li data-ed>Exit exam result of 82%.</li></ul></li><li><div class=when data-ed>Graduated 10 April 2025</div><h3 data-ed>BSc in Computer Science, with Distinction</h3><p class=org data-ed>New Generation University College, Addis Ababa</p><ul><li data-ed>Cumulative average of 3.19 over 146 credit hours.</li><li data-ed>Exit exam result of 56%, taken in February 2025. Temporary degree issued on 29 May 2025.</li><li data-ed></li></ul></li></ul></section>
@@ -260,7 +260,7 @@ main .btn[hidden],#documents .btn[hidden],.btn[hidden]{display:none!important}
 <div class="adddoc" id="ownerbox" hidden><input id="oem" type="email" placeholder="Owner email" autocomplete="username"><input id="opw" type="password" placeholder="Password" autocomplete="current-password"><button class="btn" type="button" id="osign">Sign in</button></div>
 </section>
 </main>
-<footer class="contact" id="contact"><div><h2>Let’s work together</h2><p>Open to software engineering roles and collaborations through SASI Developers. Send me an email or call and I will get back to you.</p><div class="btns"><a class="btn" id="mailbtn" href="mailto:yheys898184@gmail.com">Email me</a><a class="btn alt" id="callbtn" href="tel:+251911898184">Call me</a></div><small>References available on request.</small></div></footer>
+<footer class="contact" id="contact"><div><h2>Let’s work together</h2><p>Open to software engineering roles and collaborations through SASI Developers. Send me an email or call and I will get back to you.</p><div class="btns"><a class="btn" id="mailbtn" href="mailto:yheys898184@gmail.com">Email me</a><a class="btn alt" id="callbtn" href="tel:+251911898184">Call me</a><button class="btn alt" type="button" id="share">Share CV</button></div><small>References available on request.</small></div></footer>
 
 <div class="pay" id="sh" role="dialog" aria-modal="true" aria-labelledby="sht" hidden><div class="paybox">
 <h2 id="sht">Share my CV with someone</h2>
@@ -985,6 +985,10 @@ document.addEventListener('input',function(e){var t=e.target;if(t&&t.hasAttribut
 .hero .btns>*{width:100%!important;min-height:48px;box-sizing:border-box;margin:0!important;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:12px!important}
 .hero .btns>[hidden]{display:none!important}
 .hero .btns>a.btn:first-child{grid-column:1/-1!important;order:-1!important}
+</style>
+<style id="share-foot">
+.hero .btns>a.btn:first-child{background:transparent!important;color:var(--on-hero)!important}
+.contact .btns>#share{grid-column:1/-1!important;min-height:48px}
 </style>
 </body>
 </html>
