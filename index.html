@@ -462,7 +462,7 @@ function say(t){g('mf-msg').textContent=t;}
 function H(x){var h={apikey:SBK,Authorization:'Bearer '+(T||SBK)};for(var k in x){h[k]=x[k];}return h;}
 function show(){var on=!!T;g('mf-auth').hidden=on;g('mf-app').hidden=!on;if(on){list();}}
 function out(m){T=null;U=null;try{sessionStorage.removeItem('cv4-utok');sessionStorage.removeItem('cv4-uid');}catch(e){}g('mf-list').textContent='';show();if(m){say(m);}}
-function save(j){T=j.access_token;U=j.user&&j.user.id;try{sessionStorage.setItem('cv4-utok',T);sessionStorage.setItem('cv4-uid',U);}catch(e){}g('mf-pw').value='';say('');show();}
+function saveSess(j){T=j.access_token;U=j.user&&j.user.id;try{sessionStorage.setItem('cv4-utok',T);sessionStorage.setItem('cv4-uid',U);}catch(e){}g('mf-pw').value='';say('');show();}
 function creds(){return JSON.stringify({email:g('mf-em').value.trim(),password:g('mf-pw').value});}
 function post(path,done){
   fetch(SBU+path,{method:'POST',headers:{'Content-Type':'application/json',apikey:SBK},body:creds()})
@@ -472,13 +472,13 @@ function post(path,done){
 g('mf-in').addEventListener('click',function(){
   say('Signing in...');
   post('/auth/v1/token?grant_type=password',function(j){
-    if(j.access_token){save(j);}else{say(j.msg||j.error_description||'Wrong email or password.');}
+    if(j.access_token){saveSess(j);}else{say(j.msg||j.error_description||'Wrong email or password.');}
   });
 });
 g('mf-up').addEventListener('click',function(){
   say('Creating account...');
   post('/auth/v1/signup',function(j){
-    if(j.access_token){save(j);}
+    if(j.access_token){saveSess(j);}
     else if(j.id||j.user){say('Account created. Check your email to confirm it, then tap Sign in.');}
     else{say(j.msg||j.error_description||'Could not sign up.');}
   });
