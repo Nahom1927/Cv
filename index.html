@@ -874,5 +874,65 @@ document.addEventListener("click",function(e){var a=e.target.closest?e.target.cl
 },true);})();</script>
 <script id="autosave-js">(function(){var t=null,n=null,h=null;function note(){if(!n){n=document.createElement("div");n.setAttribute("aria-live","polite");n.style.cssText="position:fixed;left:50%;bottom:76px;transform:translateX(-50%);z-index:40;padding:6px 14px;border-radius:999px;background:#0f766e;color:#fff;font:600 13px system-ui,sans-serif;display:none";document.body.appendChild(n);}n.textContent="Saved";n.style.display="block";clearTimeout(h);h=setTimeout(function(){n.style.display="none";},2000);}function go(){t=null;try{if(typeof PAID!=="undefined"&&!PAID){return;}if(typeof saveAll==="function"){saveAll();note();}}catch(e){}}function q(){if(t){clearTimeout(t);}t=setTimeout(go,1000);}document.addEventListener("input",function(e){var x=e.target;if(x&&x.hasAttribute&&x.hasAttribute("data-ed")){q();}},true);document.addEventListener("visibilitychange",function(){if(document.hidden&&t){clearTimeout(t);go();}});window.addEventListener("pagehide",function(){if(t){clearTimeout(t);go();}});})();</script>
 <script id="mf-up-hide">(function(){function h(){var r=document.getElementById("mf-app")||document;var f=r.querySelectorAll("input[type=file]");for(var i=0;i<f.length;i++){if(f[i].id==="afile"){continue;}var p=f[i].parentNode;if(p&&p.id!=="mf-app"&&!p.querySelector("#mf-list")&&!p.querySelector("#cc-make")){p.style.display="none";}else{f[i].style.display="none";}}var b=r.querySelectorAll("button");for(var j=0;j<b.length;j++){if(/^\s*upload\s*$/i.test(b[j].textContent)){b[j].style.display="none";}}}h();window.addEventListener("load",h);if(window.MutationObserver){new MutationObserver(h).observe(document.body,{childList:true,subtree:true});}})();</script>
+<script id="pw-reset">
+(function(){
+var SBU='https://qypbgwpmsbzmlgoqjmka.supabase.co',SBK='sb_publishable_7t9NTnuiv3yLpzkwghAFxw_wjoq4cS5',tok='',ov=null;
+function mk(t,c,x){var e=document.createElement(t);if(c){e.style.cssText=c;}if(x!==undefined){e.textContent=x;}return e;}
+function close(){if(ov&&ov.parentNode){ov.parentNode.removeChild(ov);}ov=null;}
+var IN='display:block;width:100%;box-sizing:border-box;font-size:16px;padding:10px;margin:0 0 10px;border:1px solid #999;border-radius:8px';
+var BT='min-height:44px;padding:0 16px;font-size:16px;border:0;border-radius:8px;background:#0f766e;color:#fff;cursor:pointer;margin-right:8px';
+function api(path,method,body,bearer){
+  return fetch(SBU+path,{method:method,headers:{'Content-Type':'application/json',apikey:SBK,Authorization:'Bearer '+(bearer||SBK)},body:JSON.stringify(body)})
+  .then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,j:j};});});
+}
+function open(mode,pref,note){
+  close();
+  ov=mk('div','position:fixed;left:0;top:0;right:0;bottom:0;z-index:100000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px');
+  var b=mk('div','background:#fff;color:#111;padding:20px;border-radius:14px;max-width:380px;width:100%;box-sizing:border-box;font-family:system-ui,sans-serif');
+  b.appendChild(mk('h3','margin:0 0 12px;font-size:20px',mode==='recover'?'Choose a new password':'Reset your password'));
+  var f1=mk('input',IN),f2=null;
+  if(mode==='recover'){f1.type='password';f1.placeholder='New password (6+ characters)';f1.autocomplete='new-password';f2=mk('input',IN);f2.type='password';f2.placeholder='Repeat the new password';f2.autocomplete='new-password';}
+  else{f1.type='email';f1.placeholder='Your email';f1.autocomplete='email';f1.value=pref||'';}
+  b.appendChild(f1);if(f2){b.appendChild(f2);}
+  var go=mk('button',BT,mode==='recover'?'Save password':'Send reset link');go.type='button';
+  var cn=mk('button',BT.replace('#0f766e','#666'),'Cancel');cn.type='button';cn.addEventListener('click',close);
+  var m=mk('p','margin:12px 0 0;font-size:14px;line-height:1.4',note||'');m.setAttribute('aria-live','polite');
+  go.addEventListener('click',function(){
+    if(mode==='recover'){
+      if(f1.value.length<6){m.textContent='Use at least 6 characters.';return;}
+      if(f1.value!==f2.value){m.textContent='The two passwords do not match.';return;}
+      m.textContent='Saving...';
+      api('/auth/v1/user','PUT',{password:f1.value},tok).then(function(r){
+        if(r.ok){tok='';m.textContent='Password changed. Close this and sign in with the new password.';go.style.display='none';f1.style.display='none';f2.style.display='none';cn.textContent='Close';}
+        else{m.textContent=(r.j&&(r.j.msg||r.j.error_description||r.j.message))||'Could not change the password. Ask for a new link.';}
+      }).catch(function(){m.textContent='Could not reach the server.';});
+    }else{
+      var e=f1.value.trim();
+      if(e.indexOf('@')<1){m.textContent='Enter your email.';return;}
+      m.textContent='Sending...';
+      api('/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),'POST',{email:e}).then(function(r){
+        m.textContent=r.ok?'If this email has an account, a reset link is on its way. Check spam too.':((r.j&&(r.j.msg||r.j.error_description||r.j.message))||'Could not send the email.');
+      }).catch(function(){m.textContent='Could not reach the server.';});
+    }
+  });
+  b.appendChild(go);b.appendChild(cn);b.appendChild(m);ov.appendChild(b);document.body.appendChild(ov);f1.focus();
+}
+var pw=document.getElementById('mf-pw'),au=document.getElementById('mf-auth');
+var lk=mk('button','display:block;background:none;border:0;padding:8px 0;font-size:14px;text-decoration:underline;cursor:pointer;color:inherit','Forgot password?');
+lk.type='button';
+lk.addEventListener('click',function(){
+  var em=au?au.querySelector('input[type=email],input[type=text]'):null;
+  open('request',em?em.value.trim():'');
+});
+if(pw&&pw.parentNode){pw.parentNode.insertBefore(lk,pw.nextSibling);}else if(au){au.appendChild(lk);}
+var h=location.hash.replace(/^#/,'');
+if(h.indexOf('access_token=')>-1||h.indexOf('error_description=')>-1){
+  var p={};h.split('&').forEach(function(x){var i=x.indexOf('=');if(i>0){p[x.slice(0,i)]=decodeURIComponent(x.slice(i+1).replace(/\+/g,' '));}});
+  try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
+  if(p.type==='recovery'&&p.access_token){tok=p.access_token;open('recover');}
+  else if(p.error_description){open('request','','That link expired or was already used. Request a new one.');}
+}
+})();
+</script>
 </body>
 </html>
