@@ -304,7 +304,7 @@ try{Object.assign(S,JSON.parse(LS('cv4-theme')||'{}'));}catch(e){}
 var mq=matchMedia('(prefers-color-scheme: dark)');
 function lum(h){var n=parseInt(h.slice(1),16),c=[n>>16&255,n>>8&255,n&255].map(function(v){v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);});return .2126*c[0]+.7152*c[1]+.0722*c[2];}
 function apply(){
-  var dark=S.mode==='dark'||(S.mode==='auto'&&mq.matches);
+  var dark=S.mode!=='light';
   root.setAttribute('data-theme',dark?'dark':'light');
   root.style.setProperty('--p',S.p);root.style.setProperty('--a',S.a);
   root.style.setProperty('--on-hero',(!dark&&lum(S.p)>.5)?'#16100f':'#ffffff');
