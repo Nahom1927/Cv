@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script id="boot-fix">document.documentElement.className+=' boot';(function(){var d=0;function go(){if(d){return;}d=1;var r=document.documentElement;r.className=r.className.replace(/\s*\bboot\b/,'');}
+function ready(){var im=document.querySelector('.photo img');if(im&&im.getAttribute('src')&&!im.complete){im.addEventListener('load',go);im.addEventListener('error',go);setTimeout(go,1200);}else{go();}}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',ready);}else{ready();}
+setTimeout(go,2500);})();</script>
+<style id="boot-css">html.boot body{opacity:0}body{transition:opacity .18s}
+body:not(.editing) .pill span{display:inline!important}
+body:not(.editing) li.pe{display:none!important}</style>
+
 <script id="errshow">window.addEventListener("error",function(e){var d=document.getElementById("errbox");if(!d){d=document.createElement("div");d.id="errbox";d.style.cssText="position:fixed;left:0;right:0;top:0;z-index:99999;background:#b00020;color:#fff;font:12px/1.4 monospace;padding:6px 10px;white-space:pre-wrap";(document.body||document.documentElement).appendChild(d);}d.textContent+=e.message+" (line "+(e.lineno||"?")+")\n";});</script>
 
 <meta charset="utf-8">
@@ -951,5 +959,16 @@ if(h.indexOf('access_token=')>-1||h.indexOf('error_description=')>-1){
 }
 })();
 </script>
+<script id="handles-js">(function(){
+var K=/^(www\.)?(linkedin\.com|x\.com|twitter\.com|t\.me|github\.com)\//i;
+function fix(){var a=document.querySelectorAll('a.pill[data-base]');
+for(var i=0;i<a.length;i++){var p=a[i],s=p.querySelector('span'),v=(s?s.textContent:'').replace(/\s+/g,' ').trim(),li=p.parentNode;
+if(li&&li.tagName==='LI'){if(v){li.classList.remove('pe');}else{li.classList.add('pe');}}
+if(!v){p.removeAttribute('href');continue;}
+var h;if(/^https?:\/\//i.test(v)){h=v;}else if(K.test(v)){h='https://'+v;}else{h=p.getAttribute('data-base')+v.replace(/^@/,'');}
+p.setAttribute('href',h);}}
+fix();setTimeout(fix,300);window.addEventListener('load',fix);
+document.addEventListener('input',function(e){var t=e.target;if(t&&t.hasAttribute&&t.hasAttribute('data-ed')){fix();}},true);
+})();</script>
 </body>
 </html>
