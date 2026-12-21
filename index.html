@@ -696,17 +696,34 @@ function up(a,f,done){
   .then(function(r){done(r.ok?'':f.name+' (error '+r.status+')');})
   .catch(function(){done(f.name+' (no connection)');});
 }
+var pend=[],pbox=null;
+function showPend(){
+  if(!pbox){pbox=document.createElement('div');pbox.style.cssText='margin:8px 0';lab.parentNode.insertBefore(pbox,lab.nextSibling);}
+  pbox.textContent='';
+  if(!pend.length){return;}
+  var t=mk('div','','');t.style.cssText='font-size:14px;overflow-wrap:anywhere;margin-bottom:8px';
+  t.textContent=pend.map(function(f){return f.name;}).join(', ');
+  var sv=mk('button','btn','Save '+pend.length+(pend.length>1?' files':' file'));sv.type='button';
+  sv.addEventListener('click',saveNow);
+  var cn=mk('button','btn alt','Clear');cn.type='button';
+  cn.addEventListener('click',function(){pend=[];showPend();note('');});
+  pbox.appendChild(t);pbox.appendChild(sv);pbox.appendChild(cn);
+}
 inp.addEventListener('change',function(){
-  var a=auth(),fs=[].slice.call(inp.files),k=0,bad=[];
-  inp.value='';
+  pend=pend.concat([].slice.call(inp.files));inp.value='';showPend();
+  if(pend.length){note('Press Save to keep '+(pend.length>1?'these files.':'this file.'));}
+});
+function saveNow(){
+  var a=auth(),fs=pend.slice(),k=0,bad=[];
   if(!fs.length){return;}
   if(!a.t||!a.u){note('Sign in under My files first. Attached files are saved to your account.');return;}
+  pend=[];showPend();
   note('Saving...');
   (function nx(){
     if(k>=fs.length){note(bad.length?'Not saved: '+bad.join(', '):'Saved. Your files stay until you delete them.');refresh();return;}
     up(a,fs[k++],function(e){if(e){bad.push(e);}nx();});
   })();
-});
+}
 lab.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click();}});
 if(window.MutationObserver){
   mo=new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(refresh,50);});
