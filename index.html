@@ -233,7 +233,11 @@ main .btn[hidden],#documents .btn[hidden],.btn[hidden]{display:none!important}
 <li><a class="pill" data-base="https://github.com/" target="_blank" rel="noopener noreferrer"><b>GitHub</b><span data-ed>Nahom1927</span></a></li>
 <li><a class="pill" data-base="https://x.com/" target="_blank" rel="noopener noreferrer"><b>X</b><span data-ed></span></a></li>
 <li><a class="pill" data-base="https://t.me/" target="_blank" rel="noopener noreferrer"><b>Telegram</b><span data-ed></span></a></li>
-<li><a class="pill" data-base="https://" target="_blank" rel="noopener noreferrer"><b>Website</b><span data-ed></span></a></li></ul>
+<li><a class="pill" data-base="https://" target="_blank" rel="noopener noreferrer"><b>Website</b><span data-ed></span></a></li>
+<li><a class="pill" data-base="https://www.facebook.com/" target="_blank" rel="noopener noreferrer"><b>Facebook</b><span data-ed data-add></span></a></li>
+<li><a class="pill" data-base="https://www.instagram.com/" target="_blank" rel="noopener noreferrer"><b>Instagram</b><span data-ed data-add></span></a></li>
+<li><a class="pill" data-base="https://www.youtube.com/@" target="_blank" rel="noopener noreferrer"><b>YouTube</b><span data-ed data-add></span></a></li>
+<li><a class="pill" data-base="https://wa.me/" target="_blank" rel="noopener noreferrer"><b>WhatsApp</b><span data-ed data-add></span></a></li></ul>
 <div class="btns"><a class="btn" href="#contact">Get in touch</a><button class="btn alt" type="button" id="edit">Edit details</button><button class="btn alt" type="button" id="cust">Customize</button><button class="btn alt" type="button" id="share">Share CV</button><button class="btn alt" type="button" id="uhero">Unlock editing · 200 birr</button></div>
 </div></div></section>
 <main>
@@ -343,7 +347,7 @@ file.addEventListener('change',function(){
 });
 /* editable text */
 var els=[].slice.call(document.querySelectorAll('[data-ed]')),btn=$('edit'),editing=false,h1=document.querySelector('h1');
-try{var sv=JSON.parse(LS('cv4-text')||'null');if(sv&&sv.length===els.length){els.forEach(function(e,i){e.textContent=sv[i];});}}catch(e){}
+try{var sv=JSON.parse(LS('cv4-text')||'null');var old=els.filter(function(e){return !e.hasAttribute('data-add');}),to=sv&&(sv.length===els.length?els:sv.length===old.length?old:null);if(to){to.forEach(function(e,i){e.textContent=sv[i];});}}catch(e){}
 function sync(){
   $('mailbtn').href='mailto:'+$('mail').textContent.trim();
   var p=h1.textContent.trim().split(' ').filter(Boolean);
@@ -975,7 +979,6 @@ document.addEventListener('input',function(e){var t=e.target;if(t&&t.hasAttribut
 .hero a.pill b,.hero a.pill span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 <style id="hide-gh">
-li:has(>a.pill[data-base="https://github.com/"]),a.pill[data-base="https://github.com/"]{display:none!important}
 .photo img[hidden]{display:none!important}
 </style>
 </body>
