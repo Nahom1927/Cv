@@ -237,7 +237,7 @@ main .btn[hidden],#documents .btn[hidden],.btn[hidden]{display:none!important}
 <li><a class="pill" data-base="https://www.facebook.com/" target="_blank" rel="noopener noreferrer"><b>Facebook</b><span data-ed data-add></span></a></li>
 <li><a class="pill" data-base="https://www.instagram.com/" target="_blank" rel="noopener noreferrer"><b>Instagram</b><span data-ed data-add></span></a></li>
 <li><a class="pill" data-base="https://www.youtube.com/@" target="_blank" rel="noopener noreferrer"><b>YouTube</b><span data-ed data-add></span></a></li>
-<li><a class="pill" data-base="https://wa.me/" target="_blank" rel="noopener noreferrer"><b>WhatsApp</b><span data-ed data-add></span></a></li></ul>
+<li><a class="pill" data-base="https://wa.me/" target="_blank" rel="noopener noreferrer"><b>WhatsApp</b><span data-ed data-add data-keep>251911898184</span></a></li></ul>
 <div class="btns"><a class="btn" href="#contact">Get in touch</a><button class="btn alt" type="button" id="edit">Edit details</button><button class="btn alt" type="button" id="cust">Customize</button><button class="btn alt" type="button" id="share">Share CV</button><button class="btn alt" type="button" id="uhero">Unlock editing · 200 birr</button></div>
 </div></div></section>
 <main>
@@ -347,7 +347,7 @@ file.addEventListener('change',function(){
 });
 /* editable text */
 var els=[].slice.call(document.querySelectorAll('[data-ed]')),btn=$('edit'),editing=false,h1=document.querySelector('h1');
-try{var sv=JSON.parse(LS('cv4-text')||'null');var old=els.filter(function(e){return !e.hasAttribute('data-add');}),to=sv&&(sv.length===els.length?els:sv.length===old.length?old:null);if(to){to.forEach(function(e,i){e.textContent=sv[i];});}}catch(e){}
+try{var sv=JSON.parse(LS('cv4-text')||'null');var old=els.filter(function(e){return !e.hasAttribute('data-add');}),to=sv&&(sv.length===els.length?els:sv.length===old.length?old:null);if(to){to.forEach(function(e,i){if(sv[i]||!e.hasAttribute('data-keep')){e.textContent=sv[i];}});}}catch(e){}
 function sync(){
   $('mailbtn').href='mailto:'+$('mail').textContent.trim();
   var p=h1.textContent.trim().split(' ').filter(Boolean);
@@ -880,11 +880,6 @@ function addBtn(){var row=g('pc-row');if(!row||g('sh-go')){return;}
 addBtn();
 })();
 </script>
-<script id="mob-js">(function(){var b=document.querySelector(".hero .btns");if(!b||!window.matchMedia){return;}
-var mq=matchMedia("(max-width:720px)"),items=[];
-[].forEach.call(document.querySelectorAll(".hero a.pill"),function(a){var w=a.parentNode;if(w===b||w.classList.contains("hero-in")){return;}var ph=document.createComment("p");w.parentNode.insertBefore(ph,w);items.push({w:w,ph:ph});});
-function place(){var anchor=b.querySelector(".btn.alt");items.forEach(function(o){if(mq.matches){b.insertBefore(o.w,anchor);}else if(o.ph.parentNode){o.ph.parentNode.insertBefore(o.w,o.ph.nextSibling);}});}
-if(mq.addEventListener){mq.addEventListener("change",place);}else if(mq.addListener){mq.addListener(place);}place();})();</script>
 <script id="edit-bar-js">(function(){var b=document.createElement("div");b.id="edit-bar";b.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:70;display:none;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:16px;background:#111;color:#fff;font:600 .92rem system-ui,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.35)";b.innerHTML="<span>Editing. Tap any text to change it.</span><button type=button style=\"min-height:40px;padding:8px 18px;border-radius:99px;border:0;background:#fff;color:#111;font:700 .9rem system-ui,sans-serif;cursor:pointer\">Done</button>";document.body.appendChild(b);b.querySelector("button").addEventListener("click",function(){var e=document.getElementById("edit");if(e){e.click();}});function sync(){b.style.display=document.body.classList.contains("editing")?"flex":"none";}new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:["class"]});sync();})();</script>
 <script id="dbg-js">(function(){if(location.search.indexOf("debug=1")<0){return;}
 var d=document.createElement("pre");d.style.cssText="position:fixed;left:0;right:0;top:0;z-index:99999;margin:0;max-height:38vh;overflow:auto;padding:8px;background:rgba(0,0,0,.88);color:#8f8;font:11px/1.35 monospace;white-space:pre-wrap;pointer-events:none";document.body.appendChild(d);
@@ -980,6 +975,16 @@ document.addEventListener('input',function(e){var t=e.target;if(t&&t.hasAttribut
 </style>
 <style id="hide-gh">
 .photo img[hidden]{display:none!important}
+</style>
+<style id="pro-links">
+.hero ul.links{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))!important;gap:10px!important;width:100%;max-width:640px;margin:18px auto!important;padding:0!important;list-style:none}
+.hero ul.links>li{display:block;margin:0;min-width:0}
+.hero ul.links>li[hidden],body:not(.editing) .hero ul.links>li.pe{display:none!important}
+.hero ul.links a.pill{display:flex!important;flex-direction:column!important;justify-content:center;align-items:center;width:100%!important;min-height:56px!important;box-sizing:border-box;padding:8px 10px!important;border-width:1px!important;border-radius:12px!important}
+.hero .btns{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;width:100%;max-width:640px;margin-left:auto!important;margin-right:auto!important}
+.hero .btns>*{width:100%!important;min-height:48px;box-sizing:border-box;margin:0!important;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:12px!important}
+.hero .btns>[hidden]{display:none!important}
+.hero .btns>a.btn:first-child{grid-column:1/-1!important;order:-1!important}
 </style>
 </body>
 </html>
