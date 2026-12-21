@@ -993,5 +993,9 @@ document.addEventListener('input',function(e){var t=e.target;if(t&&t.hasAttribut
 <style id="thick-frames">
 .hero ul.links a.pill,.hero .btns>*:not(div),.hero .btns a.pill{border:5px solid var(--on-hero)!important}
 </style>
+<style id="hide-acct">
+body:not(.editing) .hero ul.links a.pill[data-base="https://github.com/"] span,
+body:not(.editing) .hero ul.links a.pill[data-base="https://wa.me/"] span{display:none!important}
+</style>
 </body>
 </html>
