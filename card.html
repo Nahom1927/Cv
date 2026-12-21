@@ -98,7 +98,8 @@ body.cvmode .wrap{max-width:860px}
     <label for="f_skills">Skills (separate with commas)</label><input id="f_skills" maxlength="400">
     <label for="f_email">Contact email (shown publicly)</label><input id="f_email" maxlength="120">
     <label for="f_phone">Contact phone (shown publicly)</label><input id="f_phone" maxlength="30">
-    <label for="f_web">Website or LinkedIn link</label><input id="f_web" maxlength="200" placeholder="https://">
+    <div id="netbox"></div>
+    <label for="f_web">Website link</label><input id="f_web" maxlength="200" placeholder="https://">
         <label>Projects (shown on your public page)</label><div id="projbox"></div><button id="addproj" type="button" class="alt">Add project</button>
     <label class="chk"><input id="f_pub" type="checkbox" checked> Make my CV public (anyone with the link can see it)</label>
     <button id="save" type="button">Save my CV</button>
@@ -146,6 +147,23 @@ function show(){
   if(who){loadView();}else if(S){loadMine();}
 }
 
+/* ---------- social links ---------- */
+var NETS=[['linkedin','LinkedIn','https://www.linkedin.com/in/'],['github','GitHub','https://github.com/'],['whatsapp','WhatsApp','https://wa.me/'],['telegram','Telegram','https://t.me/'],['x','X','https://x.com/'],['facebook','Facebook','https://www.facebook.com/'],['instagram','Instagram','https://www.instagram.com/'],['youtube','YouTube','https://www.youtube.com/@']];
+NETS.forEach(function(n){
+  var l=document.createElement('label'),i=document.createElement('input');
+  i.id='f_'+n[0];l.htmlFor=i.id;i.maxLength=200;i.setAttribute('autocapitalize','none');
+  l.textContent=n[1]+(n[0]==='whatsapp'?' number with country code':' username or link');
+  g('netbox').appendChild(l);g('netbox').appendChild(i);
+});
+function netUrl(n,v){
+  v=(v||'').trim();if(!v){return '';}
+  if(/^https?:\/\//i.test(v)){return v;}
+  if(v.indexOf('/')>=0){return 'https://'+v;}
+  v=n[0]==='whatsapp'?v.replace(/[^0-9]/g,''):v.replace(/^@/,'');
+  return v?n[2]+encodeURIComponent(v):'';
+}
+function collectNets(){var o={};NETS.forEach(function(n){var v=g('f_'+n[0]).value.trim();if(v){o[n[0]]=v;}});return o;}
+
 /* ---------- projects editor ---------- */
 var PROJ=[];
 function projField(i,k,ph,max,area){
@@ -183,7 +201,7 @@ g('addproj').addEventListener('click',function(){PROJ.push({});renderProj();});
 /* ---------- public page ---------- */
 function loadView(){
   var v=g('view');v.textContent='';
-  call('GET','/rest/v1/profiles?handle=eq.'+encodeURIComponent(who)+'&select=full_name,headline,about,skills,email,phone,website,handle,projects,photo').then(function(x){
+  call('GET','/rest/v1/profiles?handle=eq.'+encodeURIComponent(who)+'&select=full_name,headline,about,skills,email,phone,website,handle,projects,photo,links').then(function(x){
     var p=x.ok&&x.j&&x.j[0];
     if(!p){
       var c=el('div',undefined,'card');c.appendChild(el('h1','CV not found'));
@@ -225,6 +243,7 @@ function loadView(){
     if(p.email&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email)){var ae=el('a',p.email);ae.href='mailto:'+p.email;ct.appendChild(ae);n++;}
     if(p.phone){var ph=p.phone.replace(/[^0-9+]/g,'');if(ph){var ap2=el('a',p.phone);ap2.href='tel:'+ph;ct.appendChild(ap2);n++;}}
     if(p.website&&/^https?:\/\//i.test(p.website)){var aw=el('a',p.website);aw.href=p.website;aw.rel='noopener noreferrer';aw.target='_blank';ct.appendChild(aw);n++;}
+    NETS.forEach(function(m){var u=netUrl(m,(p.links||{})[m[0]]);if(u){var a2=el('a',m[1]);a2.href=u;a2.setAttribute('data-l',m[1]);a2.rel='noopener noreferrer';a2.target='_blank';ct.appendChild(a2);n++;}});
     if(n){v.appendChild(ct);}
     var act=el('div',undefined,'row noprint');
     var pb=el('button','Print or save as PDF');pb.type='button';pb.className='alt';pb.addEventListener('click',function(){window.print();});act.appendChild(pb);
@@ -269,7 +288,7 @@ function loadMine(){
     if(p){
       mine=p.handle;g('f_handle').value=p.handle;g('f_name').value=p.full_name||'';g('f_head').value=p.headline||'';g('f_photo').value=p.photo||'';
       g('f_about').value=p.about||'';g('f_skills').value=p.skills||'';g('f_email').value=p.email||'';
-      g('f_phone').value=p.phone||'';g('f_web').value=p.website||'';g('f_pub').checked=!!p.is_public;
+      g('f_phone').value=p.phone||'';g('f_web').value=p.website||'';NETS.forEach(function(m){g('f_'+m[0]).value=(p.links||{})[m[0]]||'';});g('f_pub').checked=!!p.is_public;
       g('vw').textContent='Views: '+(p.views||0);PROJ=(p.projects&&p.projects.length)?p.projects:[];renderProj();
     }
     updateLink();
@@ -282,7 +301,7 @@ g('save').addEventListener('click',function(){
   var web=g('f_web').value.trim();
   if(web&&!/^https?:\/\//i.test(web)){web='https://'+web;}
   var body={user_id:S.uid,handle:h,full_name:nm,headline:g('f_head').value.trim(),about:g('f_about').value.trim(),
-    skills:g('f_skills').value.trim(),email:g('f_email').value.trim(),phone:g('f_phone').value.trim(),website:web,
+    skills:g('f_skills').value.trim(),email:g('f_email').value.trim(),phone:g('f_phone').value.trim(),website:web,links:collectNets(),
     is_public:g('f_pub').checked,projects:collectProj(),photo:fixUrl(g('f_photo').value),updated_at:new Date().toISOString()};
   say('Saving...');
   call('POST','/rest/v1/profiles?on_conflict=user_id',body,{Prefer:'resolution=merge-duplicates,return=minimal'}).then(function(x){
@@ -349,7 +368,7 @@ function build(){
  [].slice.call(h.children).forEach(function(k){if(k!==av){hd.appendChild(k);}});
  var bt=document.createElement("div");bt.className="cvbtns noprint";
  [].forEach.call(v.querySelectorAll(".contact a"),function(a){var h2=a.getAttribute("href")||"";if(!/^(mailto:|tel:|https?:)/i.test(h2)){return;}
-  var c=document.createElement("a");c.href=h2;c.textContent=lab(h2);if(/^https?:/i.test(h2)){c.target="_blank";c.rel="noopener noreferrer";}bt.appendChild(c);});
+  var c=document.createElement("a");c.href=h2;c.textContent=a.getAttribute('data-l')||lab(h2);if(/^https?:/i.test(h2)){c.target="_blank";c.rel="noopener noreferrer";}bt.appendChild(c);});
  var pr=document.createElement("button");pr.type="button";pr.textContent="Save as PDF";pr.addEventListener("click",function(){window.print();});bt.appendChild(pr);
  hd.appendChild(bt);h.appendChild(hd);
 }
